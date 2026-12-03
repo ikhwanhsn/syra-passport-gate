@@ -27,7 +27,7 @@ const schema = z.object({
   QUOTA_STORE: z.enum(['memory', 'file']).default('memory'),
   QUOTA_FILE: z.string().default('.data/quota.json'),
   RATE_LIMIT_PER_MINUTE: posInt(60),
-  IP_RATE_LIMIT_PER_MINUTE: posInt(120),
+  IP_RATE_LIMIT_PER_MINUTE: posInt(300),
   ERC8004_AGENT_ID: z.string().regex(/^\d+$/).optional(),
   SELF_AGENT_ID: z.string().regex(/^\d+$/).optional(),
   MCP_SERVICE_URL: z.url({ protocol: /^https?$/ }).optional(),
