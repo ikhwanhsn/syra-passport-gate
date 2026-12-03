@@ -9,6 +9,7 @@ import { ipRateLimit } from './ipLimit.js';
 import { createPaywall } from './pay/x402.js';
 import { agentJsonHandler } from './routes/agentJson.js';
 import { infoHandler } from './routes/info.js';
+import { landingHandler } from './routes/landing.js';
 import { lpPoolsHandler, lpPoolsQuery } from './routes/lpPools.js';
 import { freeOrPaid, validateQuery } from './routes/serve.js';
 import { tokenCheckHandler, tokenCheckQuery } from './routes/tokenCheck.js';
@@ -48,9 +49,7 @@ export function buildApp(deps: AppDeps): Express {
     next();
   });
 
-  app.get('/', (_req, res) => {
-    res.redirect(302, '/v1/info');
-  });
+  app.get('/', landingHandler(config));
   app.get('/health', (_req, res) => {
     res.json({ ok: true });
   });

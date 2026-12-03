@@ -68,7 +68,7 @@ Remove Self and nothing works: identity decides who is served, who pays, and who
 | `SelfAgentVerifier` configuration | [src/gate/verifier.ts#L38](src/gate/verifier.ts#L38) |
 | The check that runs before anything is served or priced | [src/gate/selfGate.ts#L73](src/gate/selfGate.ts#L73) |
 | Registry read of the human's nullifier | [src/gate/verifier.ts#L83](src/gate/verifier.ts#L83) |
-| Gate placed ahead of quota and paywall | [src/app.ts#L77](src/app.ts#L77) |
+| Gate placed ahead of quota and paywall | [src/app.ts#L76](src/app.ts#L76) |
 | Free call or price, decided per human | [src/routes/serve.ts#L24](src/routes/serve.ts#L24) |
 | Nullifier hidden behind a keyed hash | [src/gate/quota.ts#L9](src/gate/quota.ts#L9) |
 | Shared allowance, safe under parallel calls | [src/gate/quota.ts#L101](src/gate/quota.ts#L101) |
@@ -86,6 +86,7 @@ Three things we found while integrating SDK 0.3.1, which may help other builders
 | --- | --- | --- |
 | `GET /v1/lp/pools?sort=&quote=&minTvl=&limit=` | $0.05 | Meteora LP pools with fee APR, TVL, risk band, and a 0-100 `lpScore` with a `scoreInputs` receipt |
 | `GET /v1/token/check?mint=` | $0.03 | One SAFE / CAUTION / AVOID verdict with reasons |
+| `GET /` | free | Landing page in a browser, with a live rejection demo. Other clients are redirected to `/v1/info` |
 | `GET /v1/info` | free | Prices, network, payTo, quota, Self policy |
 | `GET /agent.json` | free | ERC-8004 registration file |
 | `GET /health` | free | Liveness |
