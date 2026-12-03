@@ -1,0 +1,49 @@
+# Deploy on Render
+
+Use one Render **web service**. Replay protection, rate limits and quota live in memory, so do not scale past one instance. Serverless hosts such as Vercel run many short-lived processes and would weaken all three.
+
+| Setting | Value |
+| --- | --- |
+| Runtime | Node 22 |
+| Build command | `npm ci --include=dev && npm run build` |
+| Start command | `npm start` |
+| Health check path | `/health` |
+| Instances | 1 |
+
+Set every variable yourself in the Render dashboard. Never commit them.
+
+| Variable | Value |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `NETWORK` | `mainnet` |
+| `PUBLIC_BASE_URL` | the https URL of the service |
+| `SELLER_PAY_TO` | seller wallet address (address only, no key) |
+| `X402_API_KEY` | from https://x402.celo.org |
+| `QUOTA_SALT` | a long random string. Keep it stable |
+| `ATTRIBUTION_CODE` | not read by the server, only by the register script |
+| `UPSTREAM_MODE` | `live`, after the probe passed |
+| `UPSTREAM_PAYER_PRIVATE_KEY` | small dedicated Base wallet, a few dollars at most |
+| `ALLOW_UPSTREAM_SPEND` | `1` for live |
+| `ERC8004_AGENT_ID`, `SELF_AGENT_ID` | after registration |
+
+`PORT` is set by Render. Do not put `AGENT_PRIVATE_KEY`, `BUYER_PRIVATE_KEY` or the Self agent keys on the server.
+
+**Example data on mainnet:** the server refuses to charge for fixture data unless `ALLOW_FIXTURE_ON_MAINNET=1`. Use `live` for anything a real user pays for.
+
+**Quota persistence:** the free disk is ephemeral. Attach a persistent disk and set `QUOTA_STORE=file` and `QUOTA_FILE=/your-mount/quota.json` to keep counts. Free services also sleep, which is a bad look during judging: use a paid instance until 11 Dec.
+
+**Check after deploy:**
+
+```bash
+curl -s https://YOUR-GATEWAY/health
+```
+
+```bash
+curl -s https://YOUR-GATEWAY/v1/info
+```
+
+```bash
+curl -s https://YOUR-GATEWAY/agent.json
+```
+
+`/v1/info` must show `eip155:42220`, `paymentsEnabled: true`, `fakeRegistry: false`, `upstreamMode: live`.
