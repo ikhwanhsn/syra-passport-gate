@@ -1,0 +1,14 @@
+{
+  "success": true,
+  "data": {
+    "pools": [
+      {
+        "name": "EXAMPLE-SOL",
+        "feeApr": 0.42,
+        "tvlUsd": 100000,
+        "riskBand": "medium"
+      }
+    ],
+    "note": "Example shape only. A paid call returns current data. Not investment advice."
+  }
+}

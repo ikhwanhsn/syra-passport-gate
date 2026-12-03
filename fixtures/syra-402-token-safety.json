@@ -1,0 +1,580 @@
+{
+  "x402Version": 2,
+  "error": "Payment required",
+  "resource": {
+    "url": "https://api.syraa.fun/token/safety?mint=So11111111111111111111111111111111111111112",
+    "description": "Merges GMGN token due-diligence, RugCheck, tokens.xyz risk flags, and Syra desk mint guards into one SAFE / CAUTION / AVOID verdict with reasons. Use when an agent needs one safety verdict for a Solana mint before it buys or routes a call. Returns derived fields only, not a raw GMGN dump. SAFE requires both the GMGN security check and a RugCheck report; if either is missing the verdict is CAUTION or AVOID. Cache: 10 minutes per mint (1 minute when a check is missing). Input: mint (required). Not investment advice.",
+    "mimeType": "application/json",
+    "serviceName": "Syra",
+    "tags": [
+      "agents",
+      "x402",
+      "crypto",
+      "trading",
+      "analytics"
+    ],
+    "iconUrl": "https://api.syraa.fun/android-chrome-192x192.png"
+  },
+  "accepts": [
+    {
+      "scheme": "exact",
+      "network": "eip155:5042",
+      "amount": "10000",
+      "asset": "0x3600000000000000000000000000000000000000",
+      "payTo": "0xB8B34bB10fABf2e4b2c2cD19fAe916da161C8445",
+      "maxTimeoutSeconds": 604900,
+      "extra": {
+        "name": "GatewayWalletBatched",
+        "version": "1",
+        "verifyingContract": "0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE",
+        "eip712": {
+          "name": "GatewayWalletBatched",
+          "version": "1",
+          "verifyingContract": "0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE"
+        },
+        "minValiditySeconds": 604800,
+        "assets": [
+          {
+            "symbol": "USDC",
+            "address": "0x3600000000000000000000000000000000000000",
+            "decimals": 6,
+            "authorizationVersions": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "symbol": "cirBTC",
+            "address": "0x171a4217b86a807a64eb94757db6849fb4bdbaa0",
+            "decimals": 8,
+            "authorizationVersions": [
+              "2"
+            ]
+          },
+          {
+            "symbol": "EURC",
+            "address": "0xbef5f6d51cb62b58e6a8f77868681825c6fe21c1",
+            "decimals": 6,
+            "authorizationVersions": [
+              "2"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scheme": "exact",
+      "network": "eip155:8453",
+      "amount": "10000",
+      "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "payTo": "0xB8B34bB10fABf2e4b2c2cD19fAe916da161C8445",
+      "maxTimeoutSeconds": 604900,
+      "extra": {
+        "name": "GatewayWalletBatched",
+        "version": "1",
+        "verifyingContract": "0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE",
+        "eip712": {
+          "name": "GatewayWalletBatched",
+          "version": "1",
+          "verifyingContract": "0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE"
+        },
+        "minValiditySeconds": 604800,
+        "assets": [
+          {
+            "symbol": "USDC",
+            "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "decimals": 6,
+            "authorizationVersions": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "symbol": "EURC",
+            "address": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+            "decimals": 6,
+            "authorizationVersions": [
+              "2"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scheme": "exact",
+      "network": "eip155:137",
+      "amount": "10000",
+      "asset": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+      "payTo": "0xB8B34bB10fABf2e4b2c2cD19fAe916da161C8445",
+      "maxTimeoutSeconds": 604900,
+      "extra": {
+        "name": "GatewayWalletBatched",
+        "version": "1",
+        "verifyingContract": "0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE",
+        "eip712": {
+          "name": "GatewayWalletBatched",
+          "version": "1",
+          "verifyingContract": "0x77777777Dcc4d5A8B6E418Fd04D8997ef11000eE"
+        },
+        "minValiditySeconds": 604800,
+        "assets": [
+          {
+            "symbol": "USDC",
+            "address": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+            "decimals": 6,
+            "authorizationVersions": [
+              "1",
+              "2"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scheme": "exact",
+      "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+      "amount": "10000",
+      "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "payTo": "53JhuF8bgxvUQ59nDG6kWs4awUQYCS3wswQmUsV5uC7t",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+        "feePayer": "CjNFTjvBhbJJd2B5ePPMHRLx1ELZpa8dwQgGL727eKww"
+      }
+    },
+    {
+      "scheme": "exact",
+      "network": "eip155:8453",
+      "amount": "10000",
+      "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+        "name": "USD Coin",
+        "version": "2",
+        "eip712": {
+          "name": "USD Coin",
+          "version": "2"
+        }
+      }
+    },
+    {
+      "scheme": "exact",
+      "network": "eip155:137",
+      "amount": "10000",
+      "asset": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+      "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+        "name": "USD Coin",
+        "version": "2",
+        "eip712": {
+          "name": "USD Coin",
+          "version": "2"
+        }
+      }
+    },
+    {
+      "scheme": "exact",
+      "network": "eip155:42161",
+      "amount": "10000",
+      "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+      "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+        "name": "USD Coin",
+        "version": "2",
+        "eip712": {
+          "name": "USD Coin",
+          "version": "2"
+        }
+      }
+    },
+    {
+      "scheme": "exact",
+      "network": "eip155:43114",
+      "amount": "10000",
+      "asset": "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E",
+      "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+        "name": "USD Coin",
+        "version": "2",
+        "eip712": {
+          "name": "USD Coin",
+          "version": "2"
+        }
+      }
+    },
+    {
+      "scheme": "exact",
+      "network": "eip155:1329",
+      "amount": "10000",
+      "asset": "0x3894085Ef7Ff0f0aeDf52E2A2704928d1Ec074F1",
+      "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+        "name": "USD Coin",
+        "version": "2",
+        "eip712": {
+          "name": "USD Coin",
+          "version": "2"
+        }
+      }
+    },
+    {
+      "scheme": "exact",
+      "network": "eip155:1187947933",
+      "amount": "10000",
+      "asset": "0x85889c8c714505E0c94b30fcfcF64fE3Ac8FCb20",
+      "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+        "name": "USD Coin",
+        "version": "2",
+        "eip712": {
+          "name": "USD Coin",
+          "version": "2"
+        }
+      }
+    },
+    {
+      "scheme": "exact",
+      "network": "eip155:56",
+      "amount": "10000000000000000",
+      "asset": "0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d",
+      "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+        "name": "World Liberty Financial USD",
+        "version": "1",
+        "assetTransferMethod": "eip3009",
+        "signerAddress": "0x34F7a661160780Ce1346e6D7B96D2bE244590899",
+        "spenderAddress": null,
+        "decimals": 18,
+        "eip712": {
+          "name": "World Liberty Financial USD",
+          "version": "1"
+        }
+      }
+    },
+    {
+      "scheme": "exact",
+      "network": "algorand:wGHE2Pwdvd7S12BL5FaOP20EGYesN73ktiC1qzkkit8=",
+      "amount": "10000",
+      "asset": "31566704",
+      "payTo": "IQ5SGZDKKOXUKNNX4JH5MXZTVUWZM5SXGD5LIG7FXASOAVFZ2QBMJLSFII",
+      "maxTimeoutSeconds": 60,
+      "extra": {
+        "decimals": 6,
+        "feePayer": "ZMFK2OI7ZBD2U27ISERZC4S6LKM6WMFJPZQ4MYNJDZ2VNBNMBA67RA22AA",
+        "tag": "x402-global-challenge"
+      }
+    }
+  ],
+  "extensions": {
+    "bazaar": {
+      "info": {
+        "input": {
+          "type": "http",
+          "queryParams": {
+            "schema": {
+              "queryParams": {
+                "mint": {
+                  "type": "string",
+                  "required": true,
+                  "description": "Solana token mint"
+                }
+              }
+            }
+          },
+          "method": "GET"
+        },
+        "output": {
+          "type": "json",
+          "example": {
+            "success": true,
+            "data": {
+              "verdict": "CAUTION",
+              "reasons": [
+                {
+                  "code": "gmgn_caution"
+                }
+              ],
+              "note": "Example shape only. A paid call returns current data. Not investment advice."
+            }
+          }
+        }
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "http"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "GET"
+                ]
+              },
+              "queryParams": {
+                "type": "object",
+                "queryParams": {
+                  "mint": {
+                    "type": "string",
+                    "required": true,
+                    "description": "Solana token mint"
+                  }
+                }
+              }
+            },
+            "required": [
+              "type",
+              "method"
+            ],
+            "additionalProperties": false
+          },
+          "output": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "example": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "input"
+        ]
+      },
+      "discoverable": true,
+      "category": "signals",
+      "tags": [
+        "agents",
+        "x402",
+        "crypto",
+        "trading",
+        "analytics",
+        "machine-money",
+        "signals"
+      ]
+    },
+    "builder-code": {
+      "info": {
+        "a": "bc_db1p1u9z"
+      },
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "a": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,32}$",
+            "description": "App builder code"
+          },
+          "w": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,32}$",
+            "description": "Wallet builder code"
+          },
+          "s": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]{1,32}$"
+            },
+            "description": "Service builder codes"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "syra": {
+    "code": "payment_required",
+    "message": "Payment required",
+    "action": "pay",
+    "docsUrl": "https://docs.syraa.fun/docs/build/x402",
+    "requiredUsdc": 0.01,
+    "priceUsd": 0.01,
+    "acceptedAssets": [
+      {
+        "network": "eip155:5042",
+        "asset": "0x3600000000000000000000000000000000000000",
+        "payTo": "0xB8B34bB10fABf2e4b2c2cD19fAe916da161C8445",
+        "maxAmountRequired": "10000",
+        "scheme": "exact"
+      },
+      {
+        "network": "eip155:8453",
+        "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "payTo": "0xB8B34bB10fABf2e4b2c2cD19fAe916da161C8445",
+        "maxAmountRequired": "10000",
+        "scheme": "exact"
+      },
+      {
+        "network": "eip155:137",
+        "asset": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+        "payTo": "0xB8B34bB10fABf2e4b2c2cD19fAe916da161C8445",
+        "maxAmountRequired": "10000",
+        "scheme": "exact"
+      },
+      {
+        "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+        "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "payTo": "53JhuF8bgxvUQ59nDG6kWs4awUQYCS3wswQmUsV5uC7t",
+        "maxAmountRequired": "10000",
+        "scheme": "exact"
+      },
+      {
+        "network": "eip155:8453",
+        "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+        "maxAmountRequired": "10000",
+        "scheme": "exact"
+      },
+      {
+        "network": "eip155:137",
+        "asset": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+        "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+        "maxAmountRequired": "10000",
+        "scheme": "exact"
+      },
+      {
+        "network": "eip155:42161",
+        "asset": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+        "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+        "maxAmountRequired": "10000",
+        "scheme": "exact"
+      },
+      {
+        "network": "eip155:43114",
+        "asset": "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E",
+        "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+        "maxAmountRequired": "10000",
+        "scheme": "exact"
+      },
+      {
+        "network": "eip155:1329",
+        "asset": "0x3894085Ef7Ff0f0aeDf52E2A2704928d1Ec074F1",
+        "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+        "maxAmountRequired": "10000",
+        "scheme": "exact"
+      },
+      {
+        "network": "eip155:1187947933",
+        "asset": "0x85889c8c714505E0c94b30fcfcF64fE3Ac8FCb20",
+        "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+        "maxAmountRequired": "10000",
+        "scheme": "exact"
+      },
+      {
+        "network": "eip155:56",
+        "asset": "0x8d0D000Ee44948FC98c9B98A4FA4921476f08B0d",
+        "payTo": "0xF9dcBFF7EdDd76c58412fd46f4160c96312ce734",
+        "maxAmountRequired": "10000000000000000",
+        "scheme": "exact"
+      },
+      {
+        "network": "algorand:wGHE2Pwdvd7S12BL5FaOP20EGYesN73ktiC1qzkkit8=",
+        "asset": "31566704",
+        "payTo": "IQ5SGZDKKOXUKNNX4JH5MXZTVUWZM5SXGD5LIG7FXASOAVFZ2QBMJLSFII",
+        "maxAmountRequired": "10000",
+        "scheme": "exact"
+      }
+    ],
+    "payTo": {
+      "evm": "0xB8B34bB10fABf2e4b2c2cD19fAe916da161C8445",
+      "solana": "53JhuF8bgxvUQ59nDG6kWs4awUQYCS3wswQmUsV5uC7t",
+      "algorand": "IQ5SGZDKKOXUKNNX4JH5MXZTVUWZM5SXGD5LIG7FXASOAVFZ2QBMJLSFII"
+    },
+    "example": {
+      "success": true,
+      "data": {
+        "verdict": "CAUTION",
+        "reasons": [
+          {
+            "code": "gmgn_caution"
+          }
+        ],
+        "note": "Example shape only. A paid call returns current data. Not investment advice."
+      }
+    },
+    "hero": true,
+    "name": "Token Safety",
+    "description": "One SAFE / CAUTION / AVOID verdict for a Solana mint from GMGN due-diligence, RugCheck, and Syra desk mint guards. SAFE requires both the GMGN security check and a RugCheck report. Derived fields only. Cached 10 minutes per mint (1 minute when a check is missing).",
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "success": {
+          "type": "boolean"
+        },
+        "data": {
+          "type": "object",
+          "properties": {
+            "verdict": {
+              "type": "string",
+              "enum": [
+                "SAFE",
+                "CAUTION",
+                "AVOID"
+              ]
+            },
+            "reasons": {
+              "type": "array"
+            }
+          }
+        }
+      }
+    },
+    "freeSample": "This hero is x402 paid. Unpaid calls return HTTP 402 until a valid PAYMENT-SIGNATURE or X-PAYMENT is presented."
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "success": {
+        "type": "boolean"
+      },
+      "data": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "SAFE",
+              "CAUTION",
+              "AVOID"
+            ]
+          },
+          "reasons": {
+            "type": "array"
+          }
+        }
+      }
+    }
+  },
+  "example": {
+    "success": true,
+    "data": {
+      "verdict": "CAUTION",
+      "reasons": [
+        {
+          "code": "gmgn_caution"
+        }
+      ],
+      "note": "Example shape only. A paid call returns current data. Not investment advice."
+    }
+  },
+  "description": "One SAFE / CAUTION / AVOID verdict for a Solana mint from GMGN due-diligence, RugCheck, and Syra desk mint guards. SAFE requires both the GMGN security check and a RugCheck report. Derived fields only. Cached 10 minutes per mint (1 minute when a check is missing)."
+}

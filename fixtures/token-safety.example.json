@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "data": {
+    "verdict": "CAUTION",
+    "reasons": [
+      {
+        "code": "gmgn_caution"
+      }
+    ],
+    "note": "Example shape only. A paid call returns current data. Not investment advice."
+  }
+}
