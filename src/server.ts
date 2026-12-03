@@ -35,7 +35,7 @@ async function main(config: Config): Promise<void> {
     quotaStore: config.quotaStore === 'file' ? new FileQuotaStore(config.quotaFile) : new MemoryQuotaStore(),
     logger,
   });
-  app.listen(config.port, (err) => {
+  const server = app.listen(config.port, (err) => {
     if (err) {
       logger.fatal({ message: err.message }, 'cannot listen');
       process.exit(1);
@@ -45,7 +45,20 @@ async function main(config: Config): Promise<void> {
       'Syra Passport Gate listening',
     );
   });
+  server.requestTimeout = 60_000;
+  // Render sends SIGTERM on deploy. Let paid calls in flight finish and settle first.
+  const stop = (signal: string) => {
+    logger.info({ signal }, 'shutting down');
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 25_000).unref();
+  };
+  process.once('SIGTERM', () => stop('SIGTERM'));
+  process.once('SIGINT', () => stop('SIGINT'));
 }
+
+process.on('unhandledRejection', (err) => {
+  logger.error({ errorName: err instanceof Error ? err.name : 'unknown' }, 'unhandled rejection');
+});
 
 try {
   await main(loadConfig());

@@ -66,9 +66,9 @@ Remove Self and nothing works: identity decides who is served, who pays, and who
 | What | Where |
 | --- | --- |
 | `SelfAgentVerifier` configuration | [src/gate/verifier.ts#L38](src/gate/verifier.ts#L38) |
-| The check that runs before anything is served or priced | [src/gate/selfGate.ts#L56](src/gate/selfGate.ts#L56) |
-| Registry read of the human's nullifier | [src/gate/verifier.ts#L71](src/gate/verifier.ts#L71) |
-| Gate placed ahead of quota and paywall | [src/app.ts#L71](src/app.ts#L71) |
+| The check that runs before anything is served or priced | [src/gate/selfGate.ts#L73](src/gate/selfGate.ts#L73) |
+| Registry read of the human's nullifier | [src/gate/verifier.ts#L83](src/gate/verifier.ts#L83) |
+| Gate placed ahead of quota and paywall | [src/app.ts#L77](src/app.ts#L77) |
 | Free call or price, decided per human | [src/routes/serve.ts#L24](src/routes/serve.ts#L24) |
 | Nullifier hidden behind a keyed hash | [src/gate/quota.ts#L9](src/gate/quota.ts#L9) |
 | Shared allowance, safe under parallel calls | [src/gate/quota.ts#L101](src/gate/quota.ts#L101) |
@@ -78,7 +78,7 @@ Three things we found while integrating SDK 0.3.1, which may help other builders
 
 1. **`sybilLimit(0)` returns `nullifier = 0n`.** The verifier skips the sybil reads when the limit is off, so grouping by the returned nullifier would put every human in one bucket. We read `getHumanNullifier` from the registry ourselves and refuse a zero.
 2. **`wrapFetchWithPayment(agent.fetch.bind(agent), client)` throws.** The x402 client passes a `Request`; `SelfAgent.fetch` expects a URL string. Our adapter unpacks it and re-signs.
-3. **Replay protection compares signature text.** One signature has several valid encodings, so we accept only the form the SDK emits ([src/gate/selfGate.ts#L28](src/gate/selfGate.ts#L28)).
+3. **Replay protection compares signature text.** One signature has several valid encodings, so we accept only the form the SDK emits ([src/gate/selfGate.ts#L31](src/gate/selfGate.ts#L31)).
 
 ## Endpoints
 
@@ -108,7 +108,7 @@ curl -s https://YOUR-GATEWAY/v1/lp/pools
 }
 ```
 
-Codes: `NO_HEADERS`, `BAD_SIGNATURE`, `NOT_REGISTERED`, `PROOF_EXPIRED`, `REPLAY`, `TIMESTAMP`, `OTHER`. All are 403, missing headers included, so an agent has one status and one shape to handle. A registry that cannot be read is 503 and rate limits are 429.
+Codes: `NO_HEADERS`, `BAD_SIGNATURE`, `NOT_REGISTERED`, `PROOF_EXPIRED`, `REPLAY`, `TIMESTAMP`, `OTHER`. All are 403, missing headers included, so an agent has one status and one shape to handle. A registry or facilitator that cannot be reached is 503 and rate limits are 429.
 
 Verified agent, allowance used:
 
@@ -177,19 +177,19 @@ ALLOW_MAINNET_E2E=1 CONFIRM_MAINNET=yes npm run e2e:mainnet
 ## Checks
 
 ```bash
-npm ci && npm run typecheck && npm run lint && npm test && npm run secret-scan
+npm ci && npm run verify
 ```
 
 Tests run offline with the real SDK verifier, the real x402 client and server, a fake registry and a fake facilitator.
 
 ## Honest limitations
 
-- Replay protection, rate limits and the upstream budget live in one process's memory. Run one instance. A restart clears them. A signature stays valid for 5 minutes, so a captured request could be replayed once after a restart.
+- Replay protection, rate limits and the upstream budget live in one process's memory. Run one instance. A restart clears them, and signatures made before the restart are refused.
 - Render's free disk is ephemeral: free calls reset when the service restarts or sleeps, unless `QUOTA_STORE=file` points at a persistent disk.
 - Self status is cached for up to one minute, so a revoked agent can keep working that long.
 - `lpScore` is a heuristic on the fields Syra returned for that one response. Fee APR is ranked within the response, so scores are not comparable between responses.
 - Payment settles after data is fetched. If settlement fails the agent gets nothing, but we may have paid upstream. Spend caps bound this.
-- Free calls cost us upstream money. The daily budget stops them when it is used up.
+- Free calls cost us upstream money. They may use at most half of the daily budget, so they cannot lock out paying agents.
 - Open questions are in [docs/UNVERIFIED.md](docs/UNVERIFIED.md).
 
 ## Security notes

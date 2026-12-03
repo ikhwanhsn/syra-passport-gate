@@ -1,5 +1,7 @@
 # Deploy on Render
 
+Quickest: in Render choose New, Blueprint, pick this repo ([render.yaml](../render.yaml)) and type the secret values when asked. If `ERC8004_AGENT_ID` or `SELF_AGENT_ID` are not known yet, leave them empty. Manual settings follow.
+
 Use one Render **web service**. Replay protection, rate limits and quota live in memory, so do not scale past one instance. Serverless hosts such as Vercel run many short-lived processes and would weaken all three.
 
 | Setting | Value |

@@ -35,9 +35,12 @@ export function buildApp(deps: AppDeps): Express {
   app.enable('strict routing');
   app.enable('case sensitive routing');
   app.set('trust proxy', 1);
+  app.disable('etag'); // a 304 would hide the body of a paid call
 
   app.use((req, res, next) => {
     const start = Date.now();
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     res.on('finish', () => {
       // Allowlist of fields. No headers, query, body, keys or nullifiers are ever logged.
       logger.info({ method: req.method, path: req.path, status: res.statusCode, ms: Date.now() - start }, 'request');
@@ -45,6 +48,9 @@ export function buildApp(deps: AppDeps): Express {
     next();
   });
 
+  app.get('/', (_req, res) => {
+    res.redirect(302, '/v1/info');
+  });
   app.get('/health', (_req, res) => {
     res.json({ ok: true });
   });
@@ -52,7 +58,7 @@ export function buildApp(deps: AppDeps): Express {
   app.get('/agent.json', agentJsonHandler(config));
 
   const quota = new HumanQuota(deps.quotaStore, config.freeCallsPerHuman, deps.now);
-  const paywall = createPaywall(config, deps.facilitator, (tx, network) => logger.info({ tx, network }, 'x402 settled'));
+  const paywall = createPaywall(config, deps.facilitator, (tx, network) => logger.info({ tx, network }, 'x402 settled'), () => logger.warn('facilitator unavailable'));
   const gate = selfGate({
     verifier: deps.verifier,
     resolveHuman: deps.resolveHuman,

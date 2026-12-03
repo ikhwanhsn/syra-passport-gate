@@ -19,7 +19,7 @@ export function buildAgentJson(config: Config) {
     name: 'Syra Passport Gate',
     description:
       'Pay-per-call Syra intelligence on Celo, served only to agents backed by a real, unique human (Self Agent ID). Free quota per human, x402 after that. Data and heuristics, not advice.',
-    image: 'https://syraa.fun/images/logo.jpg',
+    image: 'https://www.syraa.fun/images/logo.jpg',
     services: [
       { name: 'web', endpoint: `${config.publicBaseUrl}/v1/info` },
       // Our MCP server is stdio, so there is no hosted endpoint to advertise unless one is configured.

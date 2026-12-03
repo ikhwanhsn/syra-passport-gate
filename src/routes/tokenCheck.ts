@@ -1,7 +1,7 @@
 import type { RequestHandler } from 'express';
 import { z } from 'zod';
 import type { TokenCheckParams, UpstreamAdapter } from '../upstream/adapter.js';
-import { serve } from './serve.js';
+import { isFree, serve } from './serve.js';
 
 export const tokenCheckQuery = z.strictObject({
   mint: z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/, 'must be a Solana mint address'),
@@ -10,7 +10,7 @@ export const tokenCheckQuery = z.strictObject({
 export function tokenCheckHandler(upstream: UpstreamAdapter): RequestHandler {
   return serve(async (res) => {
     const { mint } = res.locals.query as TokenCheckParams;
-    const { data, fetchedAt } = await upstream.tokenCheck({ mint });
+    const { data, fetchedAt } = await upstream.tokenCheck({ mint }, isFree(res));
     return {
       success: true,
       data: {

@@ -11,10 +11,12 @@ export class TtlCache {
     private readonly maxEntries = 500,
   ) {}
 
-  async get<T>(key: string, load: () => Promise<UpstreamResult<T>>): Promise<UpstreamResult<T>> {
+  async get<T>(key: string, free: boolean | undefined, load: () => Promise<UpstreamResult<T>>): Promise<UpstreamResult<T>> {
     const hit = this.entries.get(key);
     if (hit && hit.expiresAt > this.now()) return hit.value as UpstreamResult<T>;
-    const running = this.inflight.get(key);
+    // A paying caller must not inherit a free call's budget refusal, so in-flight sharing is per billing mode.
+    const flight = `${key}|${free ? 'free' : 'paid'}`;
+    const running = this.inflight.get(flight);
     if (running) return running as Promise<UpstreamResult<T>>;
     const p = load()
       .then((value) => {
@@ -23,8 +25,8 @@ export class TtlCache {
         this.entries.set(key, { value, expiresAt: this.now() + this.ttlMs });
         return value;
       })
-      .finally(() => this.inflight.delete(key));
-    this.inflight.set(key, p);
+      .finally(() => this.inflight.delete(flight));
+    this.inflight.set(flight, p);
     return p;
   }
 }
@@ -33,7 +35,7 @@ export function withCache(inner: UpstreamAdapter, ttlMs = 60_000, now: () => num
   const cache = new TtlCache(ttlMs, now);
   return {
     mode: inner.mode,
-    lpPools: (p) => cache.get(`lp|${p.sort}|${p.quote}|${p.minTvl}|${p.limit}`, () => inner.lpPools(p)),
-    tokenCheck: (p) => cache.get(`token|${p.mint}`, () => inner.tokenCheck(p)),
+    lpPools: (p, free) => cache.get(`lp|${p.sort}|${p.quote}|${p.minTvl}|${p.limit}`, free, () => inner.lpPools(p, free)),
+    tokenCheck: (p, free) => cache.get(`token|${p.mint}`, free, () => inner.tokenCheck(p, free)),
   };
 }

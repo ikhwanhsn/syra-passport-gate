@@ -15,6 +15,9 @@ export interface SelfGateDeps {
   quotaSalt: string;
   /** Receives an error class only, never request data. */
   onChainError?: (errorName: string) => void;
+  /** Registry reads slower than this are answered with 503. The SDK's RPC client can otherwise hang for minutes. */
+  chainTimeoutMs?: number;
+  now?: () => number;
 }
 
 export function agentOf(res: Response): VerifiedAgentContext {
@@ -27,10 +30,19 @@ export function agentOf(res: Response): VerifiedAgentContext {
 // (v as 00/01 or 1b/1c, 64-byte compact form). Accepting only the form the SDK emits closes that gap.
 const CANONICAL_ECDSA = /^0x[0-9a-f]{128}(1b|1c)$/;
 const CANONICAL_ED25519 = /^0x[0-9a-f]{128}$/;
+const REPLAY_WINDOW_MS = 5 * 60_000 + 1_000;
 const TIMESTAMP = /^\d{13}$/;
 
 /** Turns away every agent without a fresh, unique human proof, before any price is shown. */
 export function selfGate(deps: SelfGateDeps): RequestHandler {
+  const now = deps.now ?? Date.now;
+  const startedAt = now();
+  const timeoutMs = deps.chainTimeoutMs ?? 8_000;
+  // Only verified agents get in here, so a flood of throwaway keys cannot push entries out of it the way it could with
+  // the SDK's own 10,000-entry cache.
+  const used = new Map<string, number>();
+  let lastPrune = startedAt;
+
   return async (req: Request, res: Response, next: NextFunction) => {
     const signature = req.header('x-self-agent-signature');
     const timestamp = req.header('x-self-agent-timestamp');
@@ -46,6 +58,11 @@ export function selfGate(deps: SelfGateDeps): RequestHandler {
       sendNotVerified(res, 'TIMESTAMP', 'Timestamp expired or invalid');
       return;
     }
+    if (Number(timestamp) < startedAt) {
+      // The replay cache is empty after a restart, so signatures made before it are not accepted.
+      sendNotVerified(res, 'TIMESTAMP', 'Request was signed before this gateway started. Sign it again.');
+      return;
+    }
     if (!(keytype === 'ed25519' ? CANONICAL_ED25519 : CANONICAL_ECDSA).test(signature)) {
       sendNotVerified(res, 'BAD_SIGNATURE', 'Invalid signature (not in canonical encoding)');
       return;
@@ -53,7 +70,7 @@ export function selfGate(deps: SelfGateDeps): RequestHandler {
 
     let result: VerifyOutput;
     try {
-      result = await deps.verifier.verify({
+      result = await withTimeout(deps.verifier.verify({
         signature,
         timestamp,
         method: req.method,
@@ -61,7 +78,7 @@ export function selfGate(deps: SelfGateDeps): RequestHandler {
         body: Buffer.isBuffer(req.body) ? req.body.toString('utf8') : '',
         keytype,
         agentKey,
-      });
+      }), timeoutMs);
     } catch (err) {
       deps.onChainError?.(err instanceof Error ? err.name : 'unknown');
       sendChainUnavailable(res);
@@ -81,9 +98,20 @@ export function selfGate(deps: SelfGateDeps): RequestHandler {
       return;
     }
 
+    const t = now();
+    if (t - lastPrune > 60_000) {
+      lastPrune = t;
+      for (const [k, expires] of used) if (expires <= t) used.delete(k);
+    }
+    if (used.has(signature)) {
+      sendNotVerified(res, 'REPLAY', 'Replay detected');
+      return;
+    }
+    used.set(signature, Number(timestamp) + REPLAY_WINDOW_MS);
+
     let nullifier: bigint;
     try {
-      nullifier = await deps.resolveHuman(result.agentId);
+      nullifier = await withTimeout(deps.resolveHuman(result.agentId), timeoutMs);
     } catch (err) {
       deps.onChainError?.(err instanceof Error ? err.name : 'unknown');
       sendChainUnavailable(res);
@@ -103,6 +131,20 @@ export function selfGate(deps: SelfGateDeps): RequestHandler {
     res.setHeader('X-Passport-Agent-Id', agent.agentId);
     next();
   };
+}
+
+async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  try {
+    return await Promise.race([
+      p,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new DOMException('registry read timed out', 'TimeoutError')), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function sendChainUnavailable(res: Response): void {

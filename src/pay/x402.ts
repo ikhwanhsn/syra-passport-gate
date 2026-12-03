@@ -77,19 +77,38 @@ export function createPaywall(
   config: Config,
   facilitator: FacilitatorClient,
   onSettled?: (tx: string, network: string) => void,
+  onUnavailable?: () => void,
 ): RequestHandler {
   const server = new x402ResourceServer(facilitator).register('eip155:*', new ExactEvmScheme());
   server.onAfterSettle(async ({ result }) => {
     if (result.success) onSettled?.(result.transaction, result.network);
   });
   const http = new x402HTTPResourceServer(server, buildPaymentRoutes(config));
-  const middleware = paymentMiddlewareFromHTTPServer(http);
+  const middleware = paymentMiddlewareFromHTTPServer(http, undefined, undefined, false);
+  // We load the facilitator's capabilities ourselves, so an outage is a clean, retryable 503 instead of a 500.
+  let ready: Promise<void> | undefined;
+  const ensureReady = () =>
+    (ready ??= http.initialize().catch((err: unknown) => {
+      ready = undefined;
+      throw err;
+    }));
 
-  return (req, res, next) => {
+  return async (req, res, next) => {
     // The x402 middleware calls next() for any route it does not recognise. Here that would be a free paid call.
     const needs = http.requiresPayment({ adapter: new ExpressAdapter(req), path: req.path, method: req.method });
     if (!needs) {
       res.status(500).json({ error: 'paywall_route_mismatch' });
+      return;
+    }
+    try {
+      await ensureReady();
+    } catch {
+      onUnavailable?.();
+      res.setHeader('Retry-After', '10');
+      res.status(503).json({
+        error: 'payments_unavailable',
+        reason: 'The Celo x402 facilitator could not be reached. You were not charged.',
+      });
       return;
     }
     return middleware(req, res, next);

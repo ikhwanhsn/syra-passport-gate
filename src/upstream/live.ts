@@ -53,7 +53,7 @@ export function createLiveAdapter(opts: LiveOptions): UpstreamAdapter {
   const base = opts.baseUrl ?? SYRA_API;
   const rawFetch = opts.fetchImpl ?? fetch;
 
-  async function call<T>(path: string, query: Record<string, string>, schema: z.ZodType<T>, routeMaxUsd: string): Promise<T> {
+  async function call<T>(path: string, query: Record<string, string>, schema: z.ZodType<T>, routeMaxUsd: string, free: boolean | undefined): Promise<T> {
     const url = `${base}${path}?${new URLSearchParams(query)}`;
     const routeMax = usdToBaseUnits(routeMaxUsd);
     let amount = 0n;
@@ -70,7 +70,7 @@ export function createLiveAdapter(opts: LiveOptions): UpstreamAdapter {
     client.onBeforePaymentCreation(async ({ selectedRequirements }) => {
       try {
         amount = BigInt(selectedRequirements.amount);
-        opts.budget.reserve(amount, routeMax);
+        opts.budget.reserve(amount, routeMax, free);
       } catch (err) {
         if (err instanceof UpstreamBudgetError) refusal = err;
         return { abort: true, reason: 'upstream budget' };
@@ -104,13 +104,13 @@ export function createLiveAdapter(opts: LiveOptions): UpstreamAdapter {
 
   return {
     mode: 'live',
-    lpPools: async (p) => {
+    lpPools: async (p, free) => {
       const query = { sort: p.sort, quote: p.quote, minTvl: String(p.minTvl), limit: String(p.limit) };
-      const r = await call('/defi/lp-scanner', query, lpPoolsResponse, opts.maxUpstreamUsd.lpPools);
+      const r = await call('/defi/lp-scanner', query, lpPoolsResponse, opts.maxUpstreamUsd.lpPools, free);
       return { data: r.data, fetchedAt: Date.now() };
     },
-    tokenCheck: async (p) => {
-      const r = await call('/token/safety', { mint: p.mint }, tokenSafetyResponse, opts.maxUpstreamUsd.tokenCheck);
+    tokenCheck: async (p, free) => {
+      const r = await call('/token/safety', { mint: p.mint }, tokenSafetyResponse, opts.maxUpstreamUsd.tokenCheck, free);
       return { data: r.data, fetchedAt: Date.now() };
     },
   };

@@ -2,7 +2,7 @@ import type { RequestHandler } from 'express';
 import { z } from 'zod';
 import { SCORE_LABEL, type LpScoreProvider } from '../score/lpScore.js';
 import type { LpPoolsParams, UpstreamAdapter } from '../upstream/adapter.js';
-import { serve } from './serve.js';
+import { isFree, serve } from './serve.js';
 
 const numeric = z.string().regex(/^\d+(\.\d+)?$/, 'must be a non-negative number').transform(Number);
 
@@ -15,7 +15,7 @@ export const lpPoolsQuery = z.strictObject({
 
 export function lpPoolsHandler(upstream: UpstreamAdapter, scorer: LpScoreProvider): RequestHandler {
   return serve(async (res) => {
-    const { data, fetchedAt } = await upstream.lpPools(res.locals.query as LpPoolsParams);
+    const { data, fetchedAt } = await upstream.lpPools(res.locals.query as LpPoolsParams, isFree(res));
     const { pools, ...rest } = data;
     const scores = scorer.score(pools);
     return {

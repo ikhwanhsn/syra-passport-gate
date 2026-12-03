@@ -37,6 +37,8 @@ export function freeOrPaid(quota: HumanQuota, paywall: RequestHandler): RequestH
   };
 }
 
+export const isFree = (res: Response): boolean => res.locals.freeCall !== undefined;
+
 /** Runs the handler and settles the free call: counted on success, handed back on failure. */
 export function serve(work: (res: Response) => Promise<object>): RequestHandler {
   return async (_req, res) => {

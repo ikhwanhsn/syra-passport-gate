@@ -1,0 +1,24 @@
+# Render Blueprint. Every sync:false value is entered by hand in the dashboard and never committed.
+services:
+  - type: web
+    name: syra-passport-gate
+    runtime: node
+    plan: starter # always on; the free plan sleeps and forgets quota
+    numInstances: 1 # replay protection and quota live in memory
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: NODE_ENV, value: production }
+      - { key: NETWORK, value: mainnet }
+      - { key: QUOTA_SALT, generateValue: true }
+      - { key: UPSTREAM_MODE, value: live }
+      - { key: PUBLIC_BASE_URL, sync: false }
+      - { key: SELLER_PAY_TO, sync: false }
+      - { key: X402_API_KEY, sync: false }
+      - { key: UPSTREAM_PAYER_PRIVATE_KEY, sync: false }
+      - { key: ALLOW_UPSTREAM_SPEND, sync: false }
+      - { key: ERC8004_AGENT_ID, sync: false }
+      - { key: SELF_AGENT_ID, sync: false }

@@ -8,6 +8,7 @@ import { UpstreamBudgetError } from './adapter.js';
 export class UpstreamBudget {
   private day = '';
   private spent = 0n;
+  private freeSpent = 0n;
   private readonly maxPerCall: bigint;
   private readonly daily: bigint;
 
@@ -21,14 +22,18 @@ export class UpstreamBudget {
   }
 
   /** Throws instead of spending. The reservation counts as spent: once signed, a payment may settle. */
-  reserve(amount: bigint, routeMax: bigint): void {
+  reserve(amount: bigint, routeMax: bigint, free = false): void {
     this.roll();
     const cap = routeMax < this.maxPerCall ? routeMax : this.maxPerCall;
     if (amount > cap)
       throw new UpstreamBudgetError(`Upstream price $${baseUnitsToUsd(amount)} is over the cap $${baseUnitsToUsd(cap)}`);
     if (this.spent + amount > this.daily)
       throw new UpstreamBudgetError(`Daily upstream budget $${baseUnitsToUsd(this.daily)} is used up`);
+    // Free calls may use at most half the day's budget, so they can never lock out paying agents.
+    if (free && (this.freeSpent + amount) * 2n > this.daily)
+      throw new UpstreamBudgetError('Daily upstream budget for free calls is used up');
     this.spent += amount;
+    if (free) this.freeSpent += amount;
   }
 
   spentUsd(): string {
@@ -41,6 +46,7 @@ export class UpstreamBudget {
     if (day !== this.day) {
       this.day = day;
       this.spent = 0n;
+      this.freeSpent = 0n;
     }
   }
 }

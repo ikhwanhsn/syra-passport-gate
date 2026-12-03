@@ -44,8 +44,9 @@ export interface UpstreamResult<T> {
 
 export interface UpstreamAdapter {
   readonly mode: UpstreamMode;
-  lpPools(params: LpPoolsParams): Promise<UpstreamResult<LpPoolsData>>;
-  tokenCheck(params: TokenCheckParams): Promise<UpstreamResult<TokenSafetyData>>;
+  /** `free` marks calls the caller did not pay for, which draw on a smaller share of the budget. */
+  lpPools(params: LpPoolsParams, free?: boolean): Promise<UpstreamResult<LpPoolsData>>;
+  tokenCheck(params: TokenCheckParams, free?: boolean): Promise<UpstreamResult<TokenSafetyData>>;
 }
 
 /** Upstream answered badly or not at all. Message is safe to show to callers. */

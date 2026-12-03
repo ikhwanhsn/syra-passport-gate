@@ -123,7 +123,10 @@ export class PassportClient {
   }
 
   private async read(path: string, f: typeof fetch, amount: (() => bigint) | null): Promise<PassportResponse> {
-    const res = await f(`${this.baseUrl}${path}`, { headers: { accept: 'application/json' } });
+    const res = await f(`${this.baseUrl}${path}`, {
+      headers: { accept: 'application/json' },
+      signal: AbortSignal.timeout(60_000),
+    });
     const text = await res.text();
     let body: unknown = text;
     try {

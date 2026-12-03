@@ -23,6 +23,10 @@ One Express process. See the diagram in the [README](../README.md#how-a-request-
 - **HMAC instead of sha256(nullifier + salt).** Same property, standard keyed construction.
 - **Request-body bytes.** `express.raw` with inflation off, so the verified bytes are the received bytes.
 - **Two Base offers upstream.** Syra's 402 lists a Circle Gateway batched offer before the plain USDC one on the same network and asset. The live adapter filters by EIP-712 domain name and timeout. A test signs against the 402 captured on 3 Dec 2026 and checks the signature.
+- **Outages are 503.** Registry reads time out after 8 s (the SDK's RPC client can hang far longer). Facilitator outages are retryable and recover without a restart.
+- **Second replay guard.** Only verified agents enter it, so throwaway keys cannot evict entries as they could from the SDK's 10,000-entry cache. Signatures older than the process are refused.
+- **SDK status cache pruned.** SDK 0.3.1 never evicts it.
+- **Budget split.** Free calls may use half of the daily upstream budget.
 - **`ws` override.** `ethers` and `viem` pin a `ws` version with a published advisory; `package.json` overrides it.
 
 ## Money per call

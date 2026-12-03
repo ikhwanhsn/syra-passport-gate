@@ -11,9 +11,9 @@ Nothing here is relied on silently. Each row says what the code does until it is
 | Full response schemas of `/defi/lp-scanner` and `/token/safety` | Only the 402 examples are known. Everything past the envelope is optional, and a wrong shape is a 502. Neither route appears in openapi.json on 3 Dec, though both answer live 402s. `npm run upstream:probe -- --both` prints the real field shape |
 | Unit of `feeApr` (fraction or percent) | Unknown. The score ranks APR within a response, so it does not matter |
 | `riskBand` values other than "medium" | low, medium, high assumed. Any other value is left out of the score |
-| Whether `@x402/fetch` pays Syra's Base offer end to end | Signature verified offline against the captured 402. No real payment made yet. `fixture` stays the default until the probe passes |
+| Whether `@x402/fetch` pays Syra's Base offer end to end | Syra's live API accepted the signed offer and answered only `insufficient_balance` for an empty test wallet. No funded payment made yet. `fixture` stays the default until the probe passes |
 | `@syra-ai/x402-payer` fallback | Not implemented. Only needed if the probe fails |
-| Celo facilitator settling for this seller | Tested with a fake facilitator only. Needs `X402_API_KEY` and the testnet e2e |
+| Celo facilitator settling for this seller | Both real facilitators (mainnet and Sepolia) answered only `insufficient_funds` for an empty test wallet, so the wire format is accepted. A settlement still needs `X402_API_KEY` and the testnet e2e |
 | Self registration flow (`requestRegistration`, `exportKey`) | Written from the docs and SDK types. Not run: it needs a passport scan |
 | ERC-8004 `register` and tag | Written from the Celo docs. Not sent. The dry run simulates it |
 | Client IP behind Render | `trust proxy` is 1. If Render adds more hops, several clients may share one IP limit, so raise `IP_RATE_LIMIT_PER_MINUTE` |

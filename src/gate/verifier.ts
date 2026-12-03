@@ -35,7 +35,7 @@ export type HumanResolver = (agentId: bigint) => Promise<bigint>;
  * groups agents by nullifier.
  */
 export function createSelfVerifier(config: Config): Verifier {
-  return SelfAgentVerifier.create()
+  const verifier = SelfAgentVerifier.create()
     .network(config.network.name)
     .rpc(config.selfRpcUrl)
     .requireSelfProvider()
@@ -43,6 +43,18 @@ export function createSelfVerifier(config: Config): Verifier {
     .rateLimit({ perMinute: config.rateLimitPerMinute })
     .replayProtection()
     .build();
+  pruneStatusCache(verifier);
+  return verifier;
+}
+
+/** SDK 0.3.1 never evicts its on-chain status cache, so every throwaway key would stay in memory for good. */
+export function pruneStatusCache(verifier: object, everyMs = 60_000): void {
+  const cache = (verifier as { cache?: unknown }).cache;
+  if (!(cache instanceof Map)) throw new Error('SelfAgentVerifier internals changed: status cache not found');
+  setInterval(() => {
+    const now = Date.now();
+    for (const [k, v] of cache) if ((v as { expiresAt: number }).expiresAt <= now) cache.delete(k);
+  }, everyMs).unref();
 }
 
 const NULLIFIER_ABI = [
