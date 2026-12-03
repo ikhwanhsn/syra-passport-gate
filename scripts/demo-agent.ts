@@ -26,10 +26,10 @@ const { failures, receipt } = await runStory({
 });
 
 if (buyUrl) {
-  // Optional: one paid call to a service on buy. UNVERIFIED: flag names, see docs/UNVERIFIED.md.
+  // Optional: one paid call to a service on buy (https://usebuy.ai/docs).
   if (!/^https:\/\//.test(buyUrl)) fail('--buy needs an https URL.');
   console.log(`\n7. buy curl ${buyUrl}`);
-  execFileSync('buy', ['curl', buyUrl, '--max-amount', env('BUYER_MAX_USD_PER_CALL') ?? '0.10'], { stdio: 'inherit' });
+  execFileSync('buy', ['curl', '--max-amount', env('BUYER_MAX_USD_PER_CALL') ?? '0.10', buyUrl], { stdio: 'inherit' });
 }
 if (receipt) console.log(`\nSubmit this x402 tx hash: ${receipt.transaction}`);
 console.log(failures.length ? `\n${failures.length} check(s) failed` : '\nAll checks passed');
