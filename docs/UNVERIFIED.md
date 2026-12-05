@@ -21,6 +21,9 @@ Nothing here is relied on silently. Each row says what the code does until it is
 | Sepolia explorer URL | `celo-sepolia.blockscout.com` is only printed as a convenience link |
 | MCP entry in `/agent.json` | Our MCP is stdio, so there is no endpoint to list. Set `MCP_SERVICE_URL` if one is hosted |
 | Agent Vault satisfying Track 2 | See TRACK2_AGENT_VAULT.md |
+| ERC-8004 `giveFeedback` from a Self agent | ABI and arguments simulated against the live registries (below). Not sent: it needs a real paid call and a buyer outside the team |
+| OFAC policy on mainnet | Tested with the simulated registry only. The credential struct comes from SDK 0.3.1 constants; no real agent with OFAC disclosure was read |
+| `X-Passport-Proof-Warning` threshold | 30 days, from the SDK's `EXPIRY_WARNING_THRESHOLD_SECS` |
 
 ## Checked against live systems on 3 Dec 2026 (read-only)
 
@@ -29,3 +32,9 @@ Nothing here is relied on silently. Each row says what the code does until it is
 - `getHumanNullifier` on mainnet returns a value for real agents and 0 for unknown ones.
 - The built server, on mainnet settings, rejected an unregistered key using the live Self registry.
 - The mainnet facilitator's `/supported` lists `exact` on `eip155:42220` with these assets and EIP-712 domains.
+
+## Checked against live systems on 5 Dec 2026 (read-only)
+
+- ERC-8004 Reputation Registry on Celo mainnet (`0x8004BAa17C55a88189AE136b182e5fdA19dE9b63`) and Sepolia (`0x8004B663056A597Dffe9eCcC1965A193B7388713`): `getIdentityRegistry()` returns the identity registry used here and `getVersion()` is 2.0.0. The ABI matches the verified implementation source on celo.blockscout.com.
+- `giveFeedback` simulates successfully for an existing agent and reverts for an unknown one, on both networks. Nothing was sent.
+- `createReputationReader` read a real mainnet agent's ratings and resolved its raters against the Self registry.

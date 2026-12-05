@@ -6,6 +6,8 @@ A Celo x402 gateway that sells Syra intelligence only to agents backed by a real
 
 Built for *Agents Open for Business* (Loops House x Celo), **Track 3: Self Agent ID, Verified Agent Payments**. All code in this repo was written after 20 Nov 2026 for this hackathon. It is a new, Celo-only codebase and shares no code with Syra's private main repo.
 
+**Judges:** start with [JUDGES.md](JUDGES.md). It lists every requirement with where to check it, on-chain and in code.
+
 ## What Syra is
 
 Syra ([syraa.fun](https://syraa.fun), [@syra_agent](https://x.com/syra_agent)) is "Machine Money for Agents": pay-per-call agent APIs over x402 ([catalog](https://api.syraa.fun/openapi.json)), an MCP server ([`@syra-ai/mcp-server`](https://www.npmjs.com/package/@syra-ai/mcp-server)), an x402 helper ([`@syra-ai/x402-payer`](https://www.npmjs.com/package/@syra-ai/x402-payer)), a Telegram bot, autonomous trading desks, an LP agent and terminal on Meteora, and the $SYRA token on Solana.
@@ -65,20 +67,25 @@ Remove Self and nothing works: identity decides who is served, who pays, and who
 
 | What | Where |
 | --- | --- |
-| `SelfAgentVerifier` configuration | [src/gate/verifier.ts#L38](src/gate/verifier.ts#L38) |
-| The check that runs before anything is served or priced | [src/gate/selfGate.ts#L73](src/gate/selfGate.ts#L73) |
+| `SelfAgentVerifier` configuration | [src/gate/verifier.ts#L43](src/gate/verifier.ts#L43) |
+| The check that runs before anything is served or priced | [src/gate/selfGate.ts#L44](src/gate/selfGate.ts#L44) |
 | Registry read of the human's nullifier | [src/gate/verifier.ts#L83](src/gate/verifier.ts#L83) |
-| Gate placed ahead of quota and paywall | [src/app.ts#L76](src/app.ts#L76) |
-| Free call or price, decided per human | [src/routes/serve.ts#L24](src/routes/serve.ts#L24) |
+| Gate placed ahead of quota and paywall | [src/app.ts#L87](src/app.ts#L87) |
+| Free call or price, decided per human | [src/routes/serve.ts#L27](src/routes/serve.ts#L27) |
 | Nullifier hidden behind a keyed hash | [src/gate/quota.ts#L9](src/gate/quota.ts#L9) |
-| Shared allowance, safe under parallel calls | [src/gate/quota.ts#L101](src/gate/quota.ts#L101) |
+| Shared allowance, safe under parallel calls | [src/gate/quota.ts#L85](src/gate/quota.ts#L85) |
 | Every attempt signed again, including the paid retry | [src/client/passportClient.ts#L16](src/client/passportClient.ts#L16) |
+| OFAC policy that fails closed when credentials cannot be read | [src/gate/selfGate.ts#L108](src/gate/selfGate.ts#L108) |
+| Per-human daily cap on paid calls, before any price | [src/routes/serve.ts#L27](src/routes/serve.ts#L27) |
+| ERC-8004 feedback file with x402 proof of payment | [src/reputation.ts#L63](src/reputation.ts#L63) |
+| Reputation weighted one human, one vote | [src/reputation.ts#L109](src/reputation.ts#L109) |
 
 Three things we found while integrating SDK 0.3.1, which may help other builders:
 
 1. **`sybilLimit(0)` returns `nullifier = 0n`.** The verifier skips the sybil reads when the limit is off, so grouping by the returned nullifier would put every human in one bucket. We read `getHumanNullifier` from the registry ourselves and refuse a zero.
 2. **`wrapFetchWithPayment(agent.fetch.bind(agent), client)` throws.** The x402 client passes a `Request`; `SelfAgent.fetch` expects a URL string. Our adapter unpacks it and re-signs.
-3. **Replay protection compares signature text.** One signature has several valid encodings, so we accept only the form the SDK emits ([src/gate/selfGate.ts#L31](src/gate/selfGate.ts#L31)).
+3. **Credential policies fail open on a read error.** With `requireOFAC()`, the verifier skips the check when `getAgentCredentials` throws. Our gate answers 503 instead of letting the agent through.
+4. **Replay protection compares signature text.** One signature has several valid encodings, so we accept only the form the SDK emits ([src/gate/selfGate.ts#L38](src/gate/selfGate.ts#L38)).
 
 ## Endpoints
 
@@ -88,6 +95,10 @@ Three things we found while integrating SDK 0.3.1, which may help other builders
 | `GET /v1/token/check?mint=` | $0.03 | One SAFE / CAUTION / AVOID verdict with reasons |
 | `GET /` | free | Landing page in a browser, with a live rejection demo. Other clients are redirected to `/v1/info` |
 | `GET /v1/info` | free | Prices, network, payTo, quota, Self policy |
+| `GET /v1/stats` | free | Live counters: agents turned away by reason, free and paid calls, distinct humans. Counts only |
+| `GET /v1/receipts` | free | Latest settled x402 payments, each with its Celo explorer link |
+| `GET /v1/reputation` | free | This gateway's ERC-8004 ratings, with the human-backed subset counted one human, one vote |
+| `GET /v1/feedback/{tx}?value=0-100` | free | ERC-8004 feedback file and `giveFeedback` arguments for a paid call, for the agent that paid |
 | `GET /agent.json` | free | ERC-8004 registration file |
 | `GET /health` | free | Liveness |
 
@@ -109,7 +120,7 @@ curl -s https://YOUR-GATEWAY/v1/lp/pools
 }
 ```
 
-Codes: `NO_HEADERS`, `BAD_SIGNATURE`, `NOT_REGISTERED`, `PROOF_EXPIRED`, `REPLAY`, `TIMESTAMP`, `OTHER`. All are 403, missing headers included, so an agent has one status and one shape to handle. A registry or facilitator that cannot be reached is 503 and rate limits are 429.
+Codes: `NO_HEADERS`, `BAD_SIGNATURE`, `NOT_REGISTERED`, `PROOF_EXPIRED`, `REPLAY`, `TIMESTAMP`, `OFAC`, `OTHER`. All are 403, missing headers included, so an agent has one status and one shape to handle. A registry or facilitator that cannot be reached is 503 and rate limits are 429.
 
 Verified agent, allowance used:
 
@@ -126,7 +137,32 @@ Verified agent, allowance used:
 
 The x402 v2 requirements are in the `payment-required` header.
 
-Response headers: `X-Passport-Agent-Id`, `X-Passport-Human-Quota-Remaining`, and `payment-response` (with the settlement tx hash) on paid calls.
+Response headers:
+
+- `X-Passport-Agent-Id`: the caller's Self Agent ID.
+- `X-Passport-Human-Quota-Remaining`: free calls left today for this human, across all their agents.
+- `X-Passport-Human-Paid-Calls-Remaining`: paid calls left today under the spend cap.
+- `X-Passport-Proof-Expires-At` and, within 30 days of expiry, `X-Passport-Proof-Warning`.
+- `payment-response` on paid calls, with the settlement tx hash.
+
+Successful responses also carry `passport: { agentId, proofExpiresAt, proofExpiringSoon }` in the body.
+
+## Self policy
+
+- **Fresh proof only.** The SDK checks `isProofFresh`; an expired proof is `403 PROOF_EXPIRED`. Agents are warned 30 days ahead in a header.
+- **Per-human allowance.** `FREE_CALLS_PER_HUMAN` free calls a day, shared by all agents of one person (below).
+- **Per-human spend cap.** `MAX_PAID_CALLS_PER_HUMAN_PER_DAY` (default 200) paid calls a day across all of a person's agents. Past it, `429 human_daily_cap` before any price, so a runaway agent cannot drain its human. A price quote does not count; a failed call is handed back.
+- **OFAC screening (optional).** `REQUIRE_OFAC=1` serves only agents whose human passed Self's OFAC check, and answers 503 rather than passing an agent whose credentials cannot be read.
+
+## Human-backed reputation (ERC-8004)
+
+Anyone can write ERC-8004 feedback, and published studies of the registry find most raters look like sybils and almost no feedback carries a proof of payment. Passport Gate closes both gaps:
+
+1. After a paid call, the agent that paid fetches `/v1/feedback/{tx}?value=90`. The gateway returns an ERC-8004 feedback file that names that Self agent as the rater and the x402 settlement as `proofOfPayment`, plus its keccak256 hash.
+2. The agent sends `giveFeedback` to the Celo Reputation Registry from its Self agent address: `npm run feedback -- --tx=0x... --value=90 --send` (dry run without `--send`). The script checks the hash before sending and adds the attribution tag when `ATTRIBUTION_CODE` is set.
+3. `/v1/reputation` reads every rating, keeps only raters that are Self agents with a fresh proof, and averages per human first, so one person with ten agents still has one vote.
+
+The registry ABI was checked against the verified Celo deployment (Reputation Registry 2.0.0, `0x8004BAa1…9b63` on mainnet, `0x8004B663…8713` on Sepolia) by simulation only. No feedback has been sent yet.
 
 ## Per-human quota
 
@@ -183,11 +219,54 @@ npm ci && npm run verify
 
 Tests run offline with the real SDK verifier, the real x402 client and server, a fake registry and a fake facilitator.
 
+## Roadmap
+
+Passport Gate is Syra's way onto Celo: agents with a verified human behind them pay per call over x402, and Self Agent ID decides who is served, who pays and who is limited. Dates are targets, not promises.
+
+### Phase 0: hackathon (by 7 Dec 2026)
+
+Built and tested offline:
+
+- [x] Self Agent ID gate before any price, with fresh-proof check, expiry warning and optional OFAC policy
+- [x] Free daily allowance per human, shared by all of their agents (keyed by the Self nullifier)
+- [x] Per-human daily cap on paid calls
+- [x] x402 on Celo (USDC, USDT) through the Celo facilitator
+- [x] Public stats and receipts, human-backed ERC-8004 reputation with proof of payment
+- [x] stdio MCP server, landing page with a live rejection demo
+
+On Celo mainnet (owner steps, see [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md)):
+
+- [ ] Deployed, with Self Agent ID and ERC-8004 identity registered from the entry wallet
+- [ ] PayTo registered with Loops, attribution tag on our own transactions
+- [ ] First paid call by an agent outside the team, and its ERC-8004 rating
+
+### Phase 1: hardening and Celo fit (December 2026)
+
+- Shared store (quota, replay, spend caps) so the gate can run more than one instance
+- Celo-native data endpoints next to the Solana LP and token routes
+- Hosted MCP endpoint (Streamable HTTP) listed in `/agent.json`
+- Listing on Celo's agent marketplace, plus OpenAPI and `llms.txt`
+
+### Phase 2: human-backed trust (Q1 2027)
+
+- A public reviewer list of human-backed raters, and reputation in the 402 response so agents can see it before paying
+- Access tiers from Self disclosures and Celo Agent Visa levels
+- Apply to the Prezenti Frontier grant for Celo agent infrastructure (applications close 29 Dec 2026)
+
+### Phase 3: reusable infrastructure (2027)
+
+- Extract the gate (Self verify, nullifier quota, x402) into open-source middleware any Celo x402 seller can drop in
+- Accept x402 on other networks while identity stays on Celo, so non-Celo agents can buy too
+
+Not in scope: trading performance claims, financial advice, holding user funds.
+
 ## Honest limitations
 
 - Replay protection, rate limits and the upstream budget live in one process's memory. Run one instance. A restart clears them, and signatures made before the restart are refused.
 - Render's free disk is ephemeral: free calls reset when the service restarts or sleeps, unless `QUOTA_STORE=file` points at a persistent disk.
 - Self status is cached for up to one minute, so a revoked agent can keep working that long.
+- `/v1/stats` and `/v1/receipts` describe one instance. With `QUOTA_STORE=file` they survive restarts; otherwise they reset. Receipts keep the last 50 payments.
+- `/v1/reputation` reads up to 200 raters and caches for 5 minutes. The rating itself is the buyer's opinion; the gateway only attests that the payment happened.
 - `lpScore` is a heuristic on the fields Syra returned for that one response. Fee APR is ranked within the response, so scores are not comparable between responses.
 - Payment settles after data is fetched. If settlement fails the agent gets nothing, but we may have paid upstream. Spend caps bound this.
 - Free calls cost us upstream money. They may use at most half of the daily budget, so they cannot lock out paying agents.

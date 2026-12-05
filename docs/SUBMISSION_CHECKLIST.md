@@ -6,7 +6,7 @@ Deadline **Mon 7 Dec 2026 09:00 UTC**. Target submit **Sun 6 Dec 12:00 UTC**. Wi
 
 - [ ] **1. Public repo.** Target was ~16:00 UTC; do it now if late. Run `npm run secret-scan`, create a new PUBLIC GitHub repo (for example `syra-passport-gate`) and push. It must be public before enrolling. No keys. Your git author email becomes public with the commits.
 - [ ] **2. Ask.** Follow @Celo and @CeloDevs. Join t.me/celoagenthackathons. Ask: does a Self-registry registration alone count as the ERC-8004 identity? Do derived codes (`codeFromRepo`) count?
-- [ ] **3. Enrol** at https://www.loops.house/agents-open-for-business (login). Copy the attribution tag to `ATTRIBUTION_CODE`. Register the PayTo address (seller wallet): x402 settlements carry no tag. **Tags cannot be added later, so do this before step 6.**
+- [ ] **3. Enrol** at https://www.loops.house/agents-open-for-business (login). Copy the attribution code **exactly as the Loops dashboard shows it** to `ATTRIBUTION_CODE`. The Loops page says a code you derive yourself (for example with `codeFromRepo`) is not credited, so do not use a derived one. Register the PayTo address (seller wallet): x402 settlements carry no tag. **Tags cannot be added later, so do this before step 6.**
 
 ## Fri 4 Dec
 
@@ -24,6 +24,7 @@ Deadline **Mon 7 Dec 2026 09:00 UTC**. Target submit **Sun 6 Dec 12:00 UTC**. Wi
 
 - [ ] **10. Named user.** Fill `{{USER_NAME}}`, `{{JOB}}`, `{{SAVINGS}}` in README with a real person and a real job. Do not invent.
 - [ ] **11. Independent paying users.** Wallets outside the team, not funded by you. Ask in the Celo Telegram and Self's Discord. Other teams' agents count if they have their own ERC-8004 identity. Open a "List your service" issue in `celo-org/buy-skill`. Never self-trade or fund friends' wallets.
+- [ ] **11b. Human-backed rating.** Ask that independent agent to rate the call it paid for: `npm run feedback -- --tx=<its settlement tx> --value=<0-100>`, then `--send` from its own Self agent key (a little CELO for gas). Check `/v1/reputation`. Never rate your own gateway: the registry refuses owner ratings, and a team wallet would not be independent anyway.
 - [ ] **12. Mainnet e2e, then record** ([DEMO_SCRIPT.md](DEMO_SCRIPT.md)): `ALLOW_MAINNET_E2E=1 CONFIRM_MAINNET=yes npm run e2e:mainnet`. It uses the day's free calls, so record on the next UTC day or with the remaining quota in mind. Upload to X or YouTube.
 - [ ] **13. X post** ([X_POST.md](X_POST.md)): clip, repo link, @selfxyz and @Celo. Decide the account.
 
@@ -36,6 +37,8 @@ Deadline **Mon 7 Dec 2026 09:00 UTC**. Target submit **Sun 6 Dec 12:00 UTC**. Wi
   - [ ] PayTo address
   - [ ] file and line of the check: the `verifier.verify` line in `src/gate/selfGate.ts`, and `SelfAgentVerifier.create()` in `src/gate/verifier.ts` (pin the links to a commit)
   - [ ] ERC-8004 agentId
+  - [ ] `/v1/stats`, `/v1/receipts` and `/v1/reputation` links on the deployed URL
+  - [ ] Paste the proof links into [JUDGES.md](../JUDGES.md)
   - [ ] X post link and demo link
 
 ## Until Fri 11 Dec
