@@ -17,6 +17,7 @@
     "register:erc8004": "tsx --env-file-if-exists=.env scripts/register-erc8004.ts",
     "register:self": "tsx --env-file-if-exists=.env scripts/register-self-agent.ts",
     "upstream:probe": "tsx --env-file-if-exists=.env scripts/upstream-probe.ts",
+    "feedback": "tsx --env-file-if-exists=.env scripts/give-feedback.ts",
     "verify:tag": "tsx --env-file-if-exists=.env scripts/verify-tag.ts",
     "e2e:testnet": "tsx --env-file-if-exists=.env scripts/e2e-testnet.ts --network testnet",
     "e2e:mainnet": "tsx --env-file-if-exists=.env scripts/e2e-testnet.ts --network mainnet",

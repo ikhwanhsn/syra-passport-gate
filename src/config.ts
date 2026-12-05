@@ -26,6 +26,8 @@ const schema = z.object({
   QUOTA_SALT: z.string().min(16, 'must be at least 16 characters').optional(),
   QUOTA_STORE: z.enum(['memory', 'file']).default('memory'),
   QUOTA_FILE: z.string().default('.data/quota.json'),
+  MAX_PAID_CALLS_PER_HUMAN_PER_DAY: z.coerce.number().int().min(0).max(100_000).default(200),
+  REQUIRE_OFAC: flag,
   RATE_LIMIT_PER_MINUTE: posInt(60),
   IP_RATE_LIMIT_PER_MINUTE: posInt(300),
   ERC8004_AGENT_ID: z.string().regex(/^\d+$/).optional(),
@@ -68,6 +70,9 @@ export interface Config {
   quotaSalt: string;
   quotaStore: 'memory' | 'file';
   quotaFile: string;
+  /** Daily cap on paid calls per human across all their agents, so a runaway agent cannot drain its human. 0 = off. */
+  maxPaidCallsPerHuman: number;
+  requireOfac: boolean;
   rateLimitPerMinute: number;
   ipRateLimitPerMinute: number;
   erc8004AgentId: string | undefined;
@@ -143,6 +148,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     quotaSalt: e.QUOTA_SALT ?? randomBytes(32).toString('hex'),
     quotaStore: e.QUOTA_STORE,
     quotaFile: e.QUOTA_FILE,
+    maxPaidCallsPerHuman: e.MAX_PAID_CALLS_PER_HUMAN_PER_DAY,
+    requireOfac: e.REQUIRE_OFAC,
     rateLimitPerMinute: e.RATE_LIMIT_PER_MINUTE,
     ipRateLimitPerMinute: e.IP_RATE_LIMIT_PER_MINUTE,
     erc8004AgentId: e.ERC8004_AGENT_ID,

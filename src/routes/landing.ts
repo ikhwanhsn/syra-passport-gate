@@ -65,6 +65,20 @@ section{padding:88px 0;border-top:1px solid var(--line)}
 .cell.used{background:var(--hot);opacity:.28}
 .ep{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) auto;gap:28px;padding:26px 0;border-bottom:1px solid var(--line);align-items:baseline}
 .ep:first-child{border-top:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:8px 0 28px}
+.stat{background:var(--bg);padding:22px 20px}
+.stat b{display:block;font-weight:300;font-size:2.4rem;letter-spacing:-.03em;line-height:1.1}
+.stat span{color:var(--dim);font-size:14.5px}
+.stat.hot b{color:var(--hot)}
+.feed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.feed>div{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:22px 24px}
+.feed ul{list-style:none;margin:10px 0 0;padding:0;font:13px/1.9 var(--mono)}
+.feed li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:6px 0}
+.feed li:last-child{border:0}
+.feed li a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed .dim{color:var(--dim)}
+.feed .links{margin:10px 0 0}
+.feed .big{font-weight:300;font-size:2rem;letter-spacing:-.03em;margin:6px 0 2px}
 .ep code{font-size:16px}.ep span{color:#c5c0b5}
 .ep strong{font-weight:300;font-size:2rem;letter-spacing:-.03em;line-height:1}
 .code{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:24px;margin:0}
@@ -81,6 +95,7 @@ dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono);f
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--dim);font-size:15px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px 32px;flex-wrap:wrap}
 @media(max-width:860px){
+.stats{grid-template-columns:1fr 1fr}.feed{grid-template-columns:minmax(0,1fr)}
 .fig:before{inset:-12% -24px}
 .hero,.two{grid-template-columns:minmax(0,1fr);gap:44px}
 .hero{padding:32px 0 64px}section{padding:64px 0}
@@ -147,6 +162,22 @@ document.querySelectorAll('[data-agent]').forEach(b=>b.addEventListener('click',
  else msg.textContent='402. Agent '+n+' must pay '+b.dataset.price+'. The allowance belongs to the person.'}));
 const reset=$('reset');if(reset)reset.addEventListener('click',()=>{used=0;cells.forEach(c=>{c.className='cell'});msg.textContent='Call from either agent.'});
 
+const n=v=>typeof v==='number'?v.toLocaleString('en-US'):'0';
+const get=p=>fetch(p,{headers:{accept:'application/json'}}).then(r=>r.ok?r.json():null).catch(()=>null);
+async function live(){
+ const [s,r,rep]=await Promise.all([get('/v1/stats'),get('/v1/receipts'),get('/v1/reputation')]);
+ if(s){const q=s.requests;$('s-rej').textContent=n(q.rejectedNoHuman);$('s-free').textContent=n(q.servedFree);
+  $('s-paid').textContent=n(q.servedPaid);$('s-hum').textContent=n(s.distinctHumansToday)}
+ const ul=$('receipts');ul.replaceChildren();const list=r&&r.receipts||[];
+ if(!list.length){const li=document.createElement('li');li.textContent='// no paid calls yet';li.className='dim';ul.append(li)}
+ for(const x of list.slice(0,6)){const li=document.createElement('li'),a=document.createElement('a'),m=document.createElement('span');
+  a.href=x.explorer;a.textContent=x.tx.slice(0,10)+'…'+x.tx.slice(-6);a.rel='noopener';m.textContent='$'+x.amountUsd+' '+x.asset+' · agent '+x.agentId;li.append(a,m);ul.append(li)}
+ const h=rep&&rep.available?rep.humanBacked:null;
+ $('rep-score').textContent=h&&h.averagePerHuman!==null?h.averagePerHuman+' / 100':'not rated yet';
+ $('rep-note').textContent=h?h.distinctHumans+' verified human'+(h.distinctHumans===1?'':'s')+' rated this gateway, one vote each. '+rep.ratings+' rating'+(rep.ratings===1?'':'s')+' in total.':rep&&rep.registered?'Ratings appear here once verified agents send them.':'Shown once the gateway is registered on ERC-8004.'
+}
+live();setInterval(()=>{if(!document.hidden)live()},30000);
+
 $('copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('snippet').textContent);e.target.textContent='Copied'}catch{e.target.textContent='Select and copy'}
  setTimeout(()=>{e.target.textContent='Copy'},1600)});
 `;
@@ -189,7 +220,7 @@ export function renderLanding(c: Config): string {
 <style>${CSS}</style></head><body>
 <div class="wrap">
 <header class="top"><a class="brand" href="https://syraa.fun"><img src="${LOGO}" alt="" width="34" height="34"><span>syra <span>passport gate</span></span></a>
-<nav><a href="#rules">Rules</a><a href="#pricing">Pricing</a><a href="${REPO_URL}">Code</a><a class="btn sm" href="#connect">Connect agent</a></nav></header>
+<nav><a href="#live">Live</a><a href="#rules">Rules</a><a href="#pricing">Pricing</a><a href="${REPO_URL}">Code</a><a class="btn sm" href="#connect">Connect agent</a></nav></header>
 ${notices.length ? `<p class="notice">${notices.map(esc).join(' ')}</p>` : ''}
 <main>
 <div class="hero"><div>
@@ -217,6 +248,12 @@ ${
 <p id="msg" aria-live="polite">Call from either agent.</p><button class="btn sm" id="reset" type="button">Reset</button> <span class="m">// illustration, no request is sent</span></div>`
       : '<span id="msg"></span>'
   }</div></section>
+
+<section id="live"><div class="two"><div><h2>Live from this gateway.</h2>
+<p>Every number comes from the gateway itself, and every paid call links to its Celo transaction.</p></div><div></div></div>
+<div class="stats"><div class="stat hot"><b id="s-rej">0</b><span>agents turned away, no human</span></div><div class="stat"><b id="s-free">0</b><span>free calls served</span></div><div class="stat"><b id="s-paid">0</b><span>paid calls settled on Celo</span></div><div class="stat"><b id="s-hum">0</b><span>verified humans today</span></div></div>
+<div class="feed"><div><span class="m">// latest receipts</span><ul id="receipts"><li class="dim">// loading</li></ul><p class="m links"><a href="/v1/receipts">/v1/receipts</a> · <a href="/v1/stats">/v1/stats</a></p></div>
+<div><span class="m">// human-backed reputation · ERC-8004</span><div class="big" id="rep-score">…</div><p id="rep-note" class="m"></p><p class="m links">A rating counts only if it comes from an agent with a fresh Self proof, and each human counts once. <a href="/v1/reputation">/v1/reputation</a></p></div></div></section>
 
 <section id="pricing"><h2>Pay for the call, not the month.</h2><br>
 <div><div class="ep"><code>${esc(c.routes.lpPools.path)}</code><span>Meteora pools with fee APR, risk band and a score that lists its inputs</span><strong>${lpPrice}</strong></div>

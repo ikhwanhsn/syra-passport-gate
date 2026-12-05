@@ -20,12 +20,38 @@ export function validateQuery(schema: z.ZodType): RequestHandler {
   };
 }
 
-/** Free call if the human has one left, otherwise the x402 paywall. */
-export function freeOrPaid(quota: HumanQuota, paywall: RequestHandler): RequestHandler {
+/**
+ * Free call if the human has one left, otherwise the x402 paywall. With a paid cap, a human whose agents have already
+ * made that many paid calls today gets 429 before any price, so one runaway agent cannot drain its human's wallet.
+ */
+export function freeOrPaid(quota: HumanQuota, paywall: RequestHandler, paidCap?: HumanQuota): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction) => {
-    const free = await quota.reserve(agentOf(res).humanKey);
+    const human = agentOf(res).humanKey;
+    const free = await quota.reserve(human);
     if (!free) {
       res.setHeader('X-Passport-Human-Quota-Remaining', '0');
+      if (paidCap) {
+        const slot = await paidCap.reserve(human);
+        if (!slot) {
+          res.setHeader('Retry-After', String(secondsToUtcMidnight()));
+          res.status(429).json({
+            error: 'human_daily_cap',
+            reason: `This human's agents have made ${paidCap.limit} paid calls today, the most this gateway allows. Nothing was charged.`,
+            fix: 'Try again after 00:00 UTC.',
+          });
+          return;
+        }
+        res.setHeader('X-Passport-Human-Paid-Calls-Remaining', String(slot.remaining));
+        // Counted only when a paid call is served; a 402 quote or a failed call gives the slot back.
+        res.on('finish', () => {
+          if (res.statusCode === 200 && (res.locals.billing as { mode?: string } | undefined)?.mode === 'paid')
+            void slot.commit().catch(() => undefined);
+          else slot.release();
+        });
+        res.on('close', () => {
+          if (!res.writableFinished) slot.release(); // client went away before a response
+        });
+      }
       return paywall(req, res, () => {
         res.locals.billing = { mode: 'paid' };
         next();
@@ -61,6 +87,16 @@ export function serve(work: (res: Response) => Promise<object>): RequestHandler 
       await free.commit();
       res.setHeader('X-Passport-Human-Quota-Remaining', String(free.remaining));
     }
-    res.json({ ...body, billing: res.locals.billing });
+    res.json({ ...body, billing: res.locals.billing, passport: passportInfo(res) });
   };
+}
+
+function passportInfo(res: Response) {
+  const a = agentOf(res);
+  return { agentId: a.agentId, proofExpiresAt: a.proofExpiresAt, proofExpiringSoon: a.proofExpiringSoon };
+}
+
+function secondsToUtcMidnight(now = new Date()): number {
+  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+  return Math.max(1, Math.ceil((next - now.getTime()) / 1000));
 }

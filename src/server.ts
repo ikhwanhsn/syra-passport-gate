@@ -3,10 +3,13 @@ import { createPublicClient, http } from 'viem';
 import { buildApp } from './app.js';
 import { loadConfig, type Config } from './config.js';
 import { createFakeRegistryVerifier, parseDevAgents } from './gate/devVerifier.js';
+import { dirname, join } from 'node:path';
 import { FileQuotaStore, MemoryQuotaStore } from './gate/quota.js';
 import { createHumanResolver, createSelfVerifier } from './gate/verifier.js';
 import { assertAssetsOnchain } from './networks.js';
 import { createFacilitator } from './pay/x402.js';
+import { createReputationReader } from './reputation.js';
+import { GatewayStats } from './stats.js';
 import { withCache } from './upstream/cache.js';
 import { createFixtureAdapter } from './upstream/fixture.js';
 import { createLiveFromConfig } from './upstream/live.js';
@@ -27,12 +30,19 @@ async function main(config: Config): Promise<void> {
       ? createLiveFromConfig(config, (r) => logger.info(r, 'upstream paid'))
       : createFixtureAdapter();
 
+  // With QUOTA_STORE=file, the spend cap and the public counters live next to the quota file on the same disk.
+  const onDisk = config.quotaStore === 'file';
+  const dataDir = dirname(config.quotaFile);
+  const stats = new GatewayStats(onDisk ? join(dataDir, 'stats.json') : undefined);
   const app = buildApp({
     config,
     ...identity,
     facilitator: createFacilitator(config),
     upstream: withCache(upstream),
-    quotaStore: config.quotaStore === 'file' ? new FileQuotaStore(config.quotaFile) : new MemoryQuotaStore(),
+    quotaStore: onDisk ? new FileQuotaStore(config.quotaFile) : new MemoryQuotaStore(),
+    paidCapStore: onDisk ? new FileQuotaStore(join(dataDir, 'paid-cap.json')) : new MemoryQuotaStore(),
+    stats,
+    reputation: config.erc8004AgentId && !config.devFakeVerifier ? createReputationReader(config) : undefined,
     logger,
   });
   const server = app.listen(config.port, (err) => {
@@ -49,7 +59,11 @@ async function main(config: Config): Promise<void> {
   // Render sends SIGTERM on deploy. Let paid calls in flight finish and settle first.
   const stop = (signal: string) => {
     logger.info({ signal }, 'shutting down');
-    server.close(() => process.exit(0));
+    stats.flush();
+    server.close(() => {
+      stats.flush();
+      process.exit(0);
+    });
     setTimeout(() => process.exit(0), 25_000).unref();
   };
   process.once('SIGTERM', () => stop('SIGTERM'));

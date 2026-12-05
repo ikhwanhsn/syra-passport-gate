@@ -7,6 +7,7 @@ export type GateCode =
   | 'PROOF_EXPIRED'
   | 'REPLAY'
   | 'TIMESTAMP'
+  | 'OFAC'
   | 'OTHER';
 
 export const SELF_DOCS = 'https://docs.self.xyz/docs/agent-id/quickstart/';
@@ -21,6 +22,7 @@ const FIX: Record<GateCode, string> = {
   PROOF_EXPIRED: 'Renew the human proof with requestProofRefresh({ agentId, network }).',
   REPLAY: 'Every attempt needs a fresh signature, including the retry that carries an x402 payment.',
   TIMESTAMP: 'Send x-self-agent-timestamp as Unix milliseconds within 5 minutes of current time.',
+  OFAC: 'This gateway requires the human behind the agent to pass Self OFAC screening. Register the agent with OFAC disclosure enabled.',
   OTHER: 'See reason. This gateway only accepts agents whose human proof comes from Self.',
 };
 
@@ -41,11 +43,14 @@ export function codeForSelfError(error: string | undefined): GateCode {
       return 'NOT_REGISTERED';
     case "Agent's human proof has expired":
       return 'PROOF_EXPIRED';
+    case "Agent's human did not pass OFAC screening":
+      return 'OFAC';
     default:
       return 'OTHER';
   }
 }
 
 export function sendNotVerified(res: Response, code: GateCode, reason: string): void {
+  res.locals.rejectCode = code; // counted by /v1/stats
   res.status(403).json({ error: 'agent_not_verified', code, reason, fix: FIX[code], docs: SELF_DOCS });
 }

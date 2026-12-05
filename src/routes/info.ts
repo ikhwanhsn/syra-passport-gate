@@ -29,9 +29,26 @@ export function infoHandler(config: Config): RequestHandler {
       sybilLimit: 0,
       replayProtection: true,
       perAgentRateLimitPerMinute: config.rateLimitPerMinute,
+      requireFreshProof: true,
+      requireOfac: config.requireOfac,
+      maxPaidCallsPerHumanPerUtcDay: config.maxPaidCallsPerHuman || null,
       groupedBy: 'human nullifier (HMAC, never stored raw)',
     },
     upstreamMode: config.upstream.mode,
+    transparency: {
+      stats: `${config.publicBaseUrl}/v1/stats`,
+      receipts: `${config.publicBaseUrl}/v1/receipts`,
+      reputation: `${config.publicBaseUrl}/v1/reputation`,
+      feedback: `${config.publicBaseUrl}/v1/feedback/{tx}?value={0-100}`,
+      erc8004Reputation: `${config.network.caip2}:${config.network.erc8004Reputation}`,
+    },
+    headers: {
+      'X-Passport-Agent-Id': 'Self Agent ID of the calling agent',
+      'X-Passport-Human-Quota-Remaining': 'Free calls left today for this human, across all their agents',
+      'X-Passport-Human-Paid-Calls-Remaining': 'Paid calls left today under the per-human spend cap',
+      'X-Passport-Proof-Expires-At': 'When the human proof expires',
+      'X-Passport-Proof-Warning': 'Present when the proof expires within 30 days',
+    },
   };
   return (_req, res) => {
     res.json(body);

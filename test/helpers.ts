@@ -62,7 +62,7 @@ export interface Harness {
 
 export async function start(
   agents: FakeAgent[],
-  opts: { env?: Record<string, string>; deps?: Partial<AppDeps>; perMinute?: number; chainDown?: () => boolean } = {},
+  opts: { env?: Record<string, string>; deps?: Partial<AppDeps>; perMinute?: number; chainDown?: () => boolean; requireOfac?: boolean } = {},
 ): Promise<Harness> {
   const config = loadConfig({
     NETWORK: 'testnet',
@@ -78,7 +78,7 @@ export async function start(
   const store = new MemoryQuotaStore();
   const app = buildApp({
     config,
-    ...createFakeRegistryVerifier(agents, { perMinute: opts.perMinute, chainDown: opts.chainDown }),
+    ...createFakeRegistryVerifier(agents, { perMinute: opts.perMinute, chainDown: opts.chainDown, requireOfac: opts.requireOfac }),
     facilitator: f.client,
     upstream: u.adapter,
     quotaStore: store,

@@ -2,7 +2,7 @@ import type { FacilitatorClient } from '@x402/core/server';
 import express, { type Express, type NextFunction, type Request, type RequestHandler, type Response } from 'express';
 import type { Logger } from 'pino';
 import type { Config } from './config.js';
-import { HumanQuota, type QuotaStore } from './gate/quota.js';
+import { HumanQuota, MemoryQuotaStore, type QuotaStore } from './gate/quota.js';
 import { selfGate } from './gate/selfGate.js';
 import type { HumanResolver, Verifier } from './gate/verifier.js';
 import { ipRateLimit } from './ipLimit.js';
@@ -12,7 +12,11 @@ import { infoHandler } from './routes/info.js';
 import { landingHandler } from './routes/landing.js';
 import { lpPoolsHandler, lpPoolsQuery } from './routes/lpPools.js';
 import { freeOrPaid, validateQuery } from './routes/serve.js';
+import { feedbackHandler, receiptsHandler, reputationHandler, statsHandler } from './routes/public.js';
 import { tokenCheckHandler, tokenCheckQuery } from './routes/tokenCheck.js';
+import { track } from './routes/track.js';
+import type { ReputationReader } from './reputation.js';
+import { GatewayStats } from './stats.js';
 import { heuristicScorer, type LpScoreProvider } from './score/lpScore.js';
 import type { UpstreamAdapter } from './upstream/adapter.js';
 
@@ -23,6 +27,10 @@ export interface AppDeps {
   facilitator: FacilitatorClient;
   upstream: UpstreamAdapter;
   quotaStore: QuotaStore;
+  /** Counts paid calls per human per day for the spend cap. Defaults to memory. */
+  paidCapStore?: QuotaStore;
+  stats?: GatewayStats;
+  reputation?: ReputationReader;
   logger: Logger;
   scorer?: LpScoreProvider;
   now?: () => Date;
@@ -56,12 +64,22 @@ export function buildApp(deps: AppDeps): Express {
   app.get('/v1/info', infoHandler(config));
   app.get('/agent.json', agentJsonHandler(config));
 
+  const stats = deps.stats ?? new GatewayStats();
+  app.get('/v1/stats', statsHandler(config, stats));
+  app.get('/v1/receipts', receiptsHandler(stats));
+  app.get('/v1/reputation', reputationHandler(config, deps.reputation));
+  app.get(['/v1/feedback/:tx', '/v1/feedback/:tx/file.json'], feedbackHandler(config, stats));
+
   const quota = new HumanQuota(deps.quotaStore, config.freeCallsPerHuman, deps.now);
+  const paidCap = config.maxPaidCallsPerHuman
+    ? new HumanQuota(deps.paidCapStore ?? new MemoryQuotaStore(), config.maxPaidCallsPerHuman, deps.now)
+    : undefined;
   const paywall = createPaywall(config, deps.facilitator, (tx, network) => logger.info({ tx, network }, 'x402 settled'), () => logger.warn('facilitator unavailable'));
   const gate = selfGate({
     verifier: deps.verifier,
     resolveHuman: deps.resolveHuman,
     quotaSalt: config.quotaSalt,
+    requireOfac: config.requireOfac,
     onChainError: (errorName) => logger.warn({ errorName }, 'Self registry read failed'),
   });
 
@@ -71,11 +89,12 @@ export function buildApp(deps: AppDeps): Express {
       path,
       ipRateLimit(config.ipRateLimitPerMinute),
       getOnly,
+      track(config, stats),
       // The signature covers the exact bytes, so keep them raw. Compressed bodies are refused, not inflated.
       express.raw({ type: () => true, limit: '16kb', inflate: false }),
       gate,
       validateQuery(query),
-      freeOrPaid(quota, paywall),
+      freeOrPaid(quota, paywall, paidCap),
       handler,
     );
   };

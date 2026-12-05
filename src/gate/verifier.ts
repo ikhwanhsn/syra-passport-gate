@@ -18,6 +18,12 @@ export interface VerifyOutput {
   agentAddress: string;
   error?: string;
   retryAfterMs?: number;
+  /** When the human proof expires, if the registry has a date. */
+  proofExpiresAt?: Date;
+  /** True within 30 days of expiry (SDK EXPIRY_WARNING_THRESHOLD_SECS). */
+  isExpiringSoon?: boolean;
+  /** Only read when a credential policy (OFAC) is on. Undefined means the registry could not be read. */
+  credentials?: { ofac?: readonly boolean[] };
 }
 
 export interface Verifier {
@@ -32,17 +38,18 @@ export type HumanResolver = (agentId: bigint) => Promise<bigint>;
  * The Self Agent ID check this product is built on.
  *
  * sybilLimit(0) accepts every agent of a human; the per-human limit is enforced by our own quota, which
- * groups agents by nullifier.
+ * groups agents by nullifier. Proof freshness (isProofFresh) is always checked by the SDK: an expired proof is a 403.
  */
 export function createSelfVerifier(config: Config): Verifier {
-  const verifier = SelfAgentVerifier.create()
+  let builder = SelfAgentVerifier.create()
     .network(config.network.name)
     .rpc(config.selfRpcUrl)
     .requireSelfProvider()
     .sybilLimit(0)
     .rateLimit({ perMinute: config.rateLimitPerMinute })
-    .replayProtection()
-    .build();
+    .replayProtection();
+  if (config.requireOfac) builder = builder.requireOFAC();
+  const verifier = builder.build();
   pruneStatusCache(verifier);
   return verifier;
 }

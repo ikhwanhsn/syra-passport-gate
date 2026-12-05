@@ -7,12 +7,19 @@ export interface VerifiedAgentContext {
   agentId: string;
   /** HMAC of the nullifier. The nullifier itself never leaves selfGate. */
   humanKey: string;
+  /** The key that signed the request. Public: it is the agent's address on the Self registry. */
+  agentAddress: string;
+  proofExpiresAt: string | null;
+  proofExpiringSoon: boolean;
 }
 
 export interface SelfGateDeps {
   verifier: Verifier;
   resolveHuman: HumanResolver;
   quotaSalt: string;
+  /** Refuse agents whose human has not passed Self OFAC screening. The SDK skips this check when it cannot read
+   * credentials, so the gate fails closed on top of it. */
+  requireOfac?: boolean;
   /** Receives an error class only, never request data. */
   onChainError?: (errorName: string) => void;
   /** Registry reads slower than this are answered with 503. The SDK's RPC client can otherwise hang for minutes. */
@@ -98,6 +105,13 @@ export function selfGate(deps: SelfGateDeps): RequestHandler {
       return;
     }
 
+    if (deps.requireOfac && result.credentials === undefined) {
+      // SDK 0.3.1 lets the request through when getAgentCredentials fails. Here that is a retryable 503, never a pass.
+      deps.onChainError?.('CredentialsUnavailable');
+      sendChainUnavailable(res);
+      return;
+    }
+
     const t = now();
     if (t - lastPrune > 60_000) {
       lastPrune = t;
@@ -126,9 +140,15 @@ export function selfGate(deps: SelfGateDeps): RequestHandler {
     const agent: VerifiedAgentContext = {
       agentId: result.agentId.toString(),
       humanKey: humanKey(nullifier, deps.quotaSalt),
+      agentAddress: result.agentAddress,
+      proofExpiresAt: result.proofExpiresAt?.toISOString() ?? null,
+      proofExpiringSoon: result.isExpiringSoon === true,
     };
     res.locals.agent = agent;
     res.setHeader('X-Passport-Agent-Id', agent.agentId);
+    if (agent.proofExpiresAt) res.setHeader('X-Passport-Proof-Expires-At', agent.proofExpiresAt);
+    if (agent.proofExpiringSoon)
+      res.setHeader('X-Passport-Proof-Warning', 'Human proof expires within 30 days. Renew it in the Self app to keep access.');
     next();
   };
 }
