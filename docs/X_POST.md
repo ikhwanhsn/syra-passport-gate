@@ -18,7 +18,7 @@ after that: the agent pays per call over x402, settled on Celo
 
 one person's agents also share one daily spend cap
 
-Live: {{GATEWAY_URL}}
+Live: https://syra-passport-gate.onrender.com
 Code: https://github.com/ikhwanhsn/syra-passport-gate
 
 [attach demo clip]

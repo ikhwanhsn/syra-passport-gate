@@ -4,19 +4,19 @@ Syra Passport Gate, **Track 3: Self Agent ID, Verified Agent Payments**. One pag
 
 **In one line:** Syra intelligence for AI agents, sold on Celo over x402, only to agents with a fresh Self Agent ID human proof. Each human gets one free daily allowance shared by all of their agents, a daily cap on paid calls, and a reputation vote that counts once.
 
-## Proof (filled in at submission)
+## Proof on Celo mainnet
 
 | What | Link |
 | --- | --- |
-| Live gateway | `{{GATEWAY_URL}}` |
-| Live counters and receipts | `{{GATEWAY_URL}}/v1/stats`, `{{GATEWAY_URL}}/v1/receipts` |
-| Self Agent ID (Celo mainnet) | `{{SELF_AGENT_ID}}`, check at `https://agent-api.self.xyz/api/agent/info/42220/{{SELF_AGENT_ID}}` |
-| ERC-8004 identity | `{{ERC8004_AGENT_ID}}` on 8004scan, registration file at `{{GATEWAY_URL}}/agent.json` |
-| x402 payment on Celo | `{{X402_TX}}` on celoscan.io |
-| PayTo (registered with Loops) | `{{PAY_TO}}` |
-| Attribution tag on our own transactions | `npm run verify:tag -- {{ERC8004_TX}}` |
+| Live gateway | `https://syra-passport-gate.onrender.com` |
+| Live counters and receipts | `https://syra-passport-gate.onrender.com/v1/stats`, `https://syra-passport-gate.onrender.com/v1/receipts` |
+| Self Agent ID (Celo mainnet) | `296` and `297`, check at `https://agent-api.self.xyz/api/agent/info/42220/296` |
+| ERC-8004 identity | `10313` on 8004scan, registration file at `https://syra-passport-gate.onrender.com/agent.json` |
+| x402 payment on Celo | [`0x398ec6f0b914b47f256ca83357b8d98727d59bdea79d230427a30f68bc3173e2`](https://celoscan.io/tx/0x398ec6f0b914b47f256ca83357b8d98727d59bdea79d230427a30f68bc3173e2) |
+| PayTo (registered with Loops) | `0x532f967b02f2Cb4021fBf9a24f641caE81bE3C31` |
+| Attribution tag on our own transactions | `npm run verify:tag -- 0x34d1cac836ab3e61b353100d79627350209aa4b8ad028aa46ba8dbd186074a7b` |
 | Independent user and job done | `{{USER_NAME}}`: `{{JOB}}` (see README) |
-| Human-backed rating | `{{FEEDBACK_TX}}`, summary at `{{GATEWAY_URL}}/v1/reputation` |
+| Human-backed rating | `{{FEEDBACK_TX}}`, summary at `https://syra-passport-gate.onrender.com/v1/reputation` |
 | Demo video, X post | `{{DEMO_URL}}`, `{{X_POST_URL}}` |
 
 Anything still in `{{braces}}` was not done. We would rather leave a blank than claim it.
@@ -27,21 +27,21 @@ Honest split, so judges can tell our own activity from real use.
 
 | Wallet or agent | Whose | Role |
 | --- | --- | --- |
-| `{{PAY_TO}}` | Team | Seller, receives x402 payments |
-| `{{AGENT_WALLET}}` | Team | Owns the ERC-8004 identity |
-| Self agents `{{SELF_AGENT_ID}}` and `{{SELF_AGENT_ID_2}}` | Team (one passport) | Demo: two agents of one person share one allowance |
-| `{{BUYER_WALLET}}` | Team | Demo buyer. Its payments show the flow; they are not independent use |
+| `0x532f967b02f2Cb4021fBf9a24f641caE81bE3C31` | Team | Seller, receives x402 payments |
+| `0x532f967b02f2Cb4021fBf9a24f641caE81bE3C31` (same wallet) | Team | Owns the ERC-8004 identity, sends the tagged transactions |
+| Self agents `296` (`0x68f9f4C80c912B6e9AbFdfa4114683A0B2FC6B41`) and `297` (`0xecDdd202F9c6De1283cc2A83F3aEBBf4aA584499`) | Team (one person, verified with a national ID card in the Self app) | Demo: two agents of one person share one allowance |
+| `0xE16ca5414635603FCD9698b030839869dFA75692` | Team | Demo buyer. Its payments show the flow; they are not independent use |
 | `{{OUTSIDE_AGENT}}` | Outside the team | Independent user, if any. Left blank if none |
 
 ## Try it in 30 seconds
 
 ```bash
-curl -si {{GATEWAY_URL}}/v1/lp/pools          # 403 agent_not_verified, no price
-curl -s  {{GATEWAY_URL}}/v1/info | jq .selfVerification
-curl -s  {{GATEWAY_URL}}/v1/stats
+curl -si https://syra-passport-gate.onrender.com/v1/lp/pools          # 403 agent_not_verified, no price
+curl -s  https://syra-passport-gate.onrender.com/v1/info | jq .selfVerification
+curl -s  https://syra-passport-gate.onrender.com/v1/stats
 ```
 
-One command, no keys or funds: `npm ci && npm run judge -- {{GATEWAY_URL}}` (drop the URL to run only the offline flow). Or `npm run demo:local` runs the real gate, quota, paywall and Self SDK signature checks with a simulated registry.
+One command, no keys or funds: `npm ci && npm run judge -- https://syra-passport-gate.onrender.com` (drop the URL to run only the offline flow). Or `npm run demo:local` runs the real gate, quota, paywall and Self SDK signature checks with a simulated registry.
 
 ## Rubric map
 

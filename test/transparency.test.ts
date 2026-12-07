@@ -18,6 +18,7 @@ const buyer = (): BuyerOptions => ({
   network: net,
   maxUsdPerCall: '0.10',
   sessionBudgetUsd: '1.00',
+  balanceOf: async () => 0n,
 });
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- test reads arbitrary JSON fields
 const json = async (url: string) => (await fetch(url)).json() as Promise<Record<string, any>>;

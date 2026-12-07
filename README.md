@@ -6,16 +6,16 @@ A Celo x402 gateway that sells Syra intelligence only to agents backed by a real
 
 Built for *Agents Open for Business* (Loops House x Celo), **Track 3: Self Agent ID, Verified Agent Payments**. All code in this repo was written after 20 Nov 2026 for this hackathon. It is a new, Celo-only codebase and shares no code with Syra's private main repo.
 
-**Judges:** start with [JUDGES.md](JUDGES.md). It lists every requirement with where to check it, on-chain and in code. `npm run judge -- {{GATEWAY_URL}}` checks the live deployment and the on-chain records with no keys.
+**Judges:** start with [JUDGES.md](JUDGES.md). It lists every requirement with where to check it, on-chain and in code. `npm run judge -- https://syra-passport-gate.onrender.com` checks the live deployment and the on-chain records with no keys.
 
 ## Proof on Celo mainnet
 
 | What | Value |
 | --- | --- |
-| Live gateway | {{GATEWAY_URL}} ([stats]({{GATEWAY_URL}}/v1/stats), [receipts]({{GATEWAY_URL}}/v1/receipts)) |
-| Self Agent ID | [{{SELF_AGENT_ID}}](https://agent-api.self.xyz/api/agent/info/42220/{{SELF_AGENT_ID}}) |
-| ERC-8004 identity | {{ERC8004_AGENT_ID}}, registration tx {{ERC8004_TX}} |
-| x402 payment through Celo's facilitator | {{X402_TX}} |
+| Live gateway | https://syra-passport-gate.onrender.com ([stats](https://syra-passport-gate.onrender.com/v1/stats), [receipts](https://syra-passport-gate.onrender.com/v1/receipts)) |
+| Self Agent ID | [296](https://agent-api.self.xyz/api/agent/info/42220/296) and [297](https://agent-api.self.xyz/api/agent/info/42220/297) (two agents, one human) |
+| ERC-8004 identity | [10313](https://8004scan.io/agents/celo/10313), registration tx [0x34d1cac8…074a7b](https://celoscan.io/tx/0x34d1cac836ab3e61b353100d79627350209aa4b8ad028aa46ba8dbd186074a7b) (carries the Loops attribution tag) |
+| x402 payment through Celo's facilitator | [0x398ec6f0…3173e2](https://celoscan.io/tx/0x398ec6f0b914b47f256ca83357b8d98727d59bdea79d230427a30f68bc3173e2): 0.05 USD₮ from the demo buyer to PayTo `0x532f967b02f2Cb4021fBf9a24f641caE81bE3C31`, paid by Self agent 296 |
 | Self check before serving, pricing or limiting | [src/gate/selfGate.ts#L44](src/gate/selfGate.ts#L44) |
 | Demo video, X post | {{DEMO_URL}}, {{X_POST_URL}} |
 
@@ -124,7 +124,7 @@ Three things we found while integrating SDK 0.3.1, which may help other builders
 Unsigned request:
 
 ```bash
-curl -s {{GATEWAY_URL}}/v1/lp/pools
+curl -s https://syra-passport-gate.onrender.com/v1/lp/pools
 ```
 
 ```json
@@ -198,7 +198,7 @@ The registry ABI was checked against the verified Celo deployment (Reputation Re
       "args": ["tsx", "src/mcp/server.ts"],
       "cwd": "/absolute/path/to/syra-passport-gate",
       "env": {
-        "GATEWAY_URL": "{{GATEWAY_URL}}",
+        "GATEWAY_URL": "https://syra-passport-gate.onrender.com",
         "NETWORK": "mainnet",
         "SELF_AGENT_PRIVATE_KEY": "",
         "BUYER_PRIVATE_KEY": "",
@@ -222,7 +222,7 @@ If your client ignores `cwd`, use an absolute path to `src/mcp/server.ts`. Tools
 
 ## Mainnet runbook
 
-Follow [docs/DEPLOY.md](docs/DEPLOY.md) and [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md). Self needs a real passport on mainnet.
+Follow [docs/DEPLOY.md](docs/DEPLOY.md) and [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md). Self needs a real passport or supported ID card on mainnet.
 
 ```bash
 ALLOW_MAINNET_E2E=1 CONFIRM_MAINNET=yes npm run e2e:mainnet

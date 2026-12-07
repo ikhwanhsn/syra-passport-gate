@@ -1,7 +1,7 @@
 import { wrapFetchWithPayment, x402Client } from '@x402/fetch';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { describe, expect, it } from 'vitest';
-import { PassportClient, selfSignedFetch, SpendTracker, type BuyerOptions } from '../src/client/passportClient.js';
+import { PassportClient, preferCovered, selfSignedFetch, SpendTracker, type BuyerOptions } from '../src/client/passportClient.js';
 import { NETWORKS } from '../src/networks.js';
 import { UpstreamError } from '../src/upstream/adapter.js';
 import { HUMAN_1, LP, newAgent, PAY_TO, start } from './helpers.js';
@@ -14,6 +14,7 @@ const buyer = (over: Partial<BuyerOptions> = {}): BuyerOptions => ({
   network: net,
   maxUsdPerCall: '0.10',
   sessionBudgetUsd: '0.10',
+  balanceOf: async () => 0n,
   ...over,
 });
 
@@ -175,5 +176,16 @@ describe('free endpoints', () => {
     const codes = [];
     for (let i = 0; i < 3; i++) codes.push((await fetch(h.url + LP)).status);
     expect(codes).toEqual([403, 403, 429]);
+  });
+
+  it('prefers an offer the buyer can cover, so a USD₮-only wallet does not sign for USDC', () => {
+    const offers = [
+      { asset: '0xUSDC', amount: '50000' },
+      { asset: '0xUSDT', amount: '50000' },
+    ];
+    expect(preferCovered(offers, new Map([['0xusdc', 0n], ['0xusdt', 73261n]]))).toEqual([offers[1]]);
+    expect(preferCovered(offers, new Map([['0xusdc', 60000n], ['0xusdt', 73261n]]))).toEqual(offers);
+    expect(preferCovered(offers, new Map())).toEqual(offers);
+    expect(preferCovered(offers, new Map([['0xusdc', 1n], ['0xusdt', 2n]]))).toEqual(offers);
   });
 });

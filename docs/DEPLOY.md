@@ -37,15 +37,15 @@ Set every variable yourself in the Render dashboard. Never commit them.
 **Check after deploy:**
 
 ```bash
-curl -s {{GATEWAY_URL}}/health
+curl -s https://syra-passport-gate.onrender.com/health
 ```
 
 ```bash
-curl -s {{GATEWAY_URL}}/v1/info
+curl -s https://syra-passport-gate.onrender.com/v1/info
 ```
 
 ```bash
-curl -s {{GATEWAY_URL}}/agent.json
+curl -s https://syra-passport-gate.onrender.com/agent.json
 ```
 
 `/v1/info` must show `eip155:42220`, `paymentsEnabled: true`, `fakeRegistry: false`, `upstreamMode: live`.

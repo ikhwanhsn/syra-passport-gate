@@ -1,6 +1,7 @@
 import type { SelfAgent } from '@selfxyz/agent-sdk';
 import { ExactEvmScheme } from '@x402/evm/exact/client';
 import { wrapFetchWithPayment, x402Client } from '@x402/fetch';
+import { createPublicClient, erc20Abi, http } from 'viem';
 import type { PrivateKeyAccount } from 'viem/accounts';
 import { baseUnitsToUsd, usdToBaseUnits } from '../money.js';
 import type { CeloNetwork } from '../networks.js';
@@ -36,6 +37,44 @@ export interface BuyerOptions {
   network: CeloNetwork;
   maxUsdPerCall: string;
   sessionBudgetUsd: string;
+  /** Token balance of the buyer, in base units. Defaults to an on-chain balanceOf read. */
+  balanceOf?: (asset: `0x${string}`) => Promise<bigint>;
+}
+
+/**
+ * The x402 client pays with the first offer it is left with, and the gateway lists USDC before USD₮. A buyer holding
+ * only USD₮ would then sign a USDC payment the facilitator refuses. Keep the offers this wallet can cover, in order;
+ * if none is known to be covered (balances unreadable or all short), leave the list as it was.
+ */
+export function preferCovered<R extends { asset: string; amount: string }>(reqs: R[], balances: Map<string, bigint>): R[] {
+  const covered = reqs.filter((r) => {
+    const b = balances.get(r.asset.toLowerCase());
+    return b !== undefined && b >= BigInt(r.amount);
+  });
+  return covered.length ? covered : reqs;
+}
+
+async function readBalances(buyer: BuyerOptions): Promise<Map<string, bigint>> {
+  const read =
+    buyer.balanceOf ??
+    ((asset: `0x${string}`) =>
+      createPublicClient({ transport: http(buyer.network.rpcUrl, { timeout: 5_000 }) }).readContract({
+        address: asset,
+        abi: erc20Abi,
+        functionName: 'balanceOf',
+        args: [buyer.account.address],
+      }));
+  const out = new Map<string, bigint>();
+  await Promise.all(
+    buyer.network.assets.map(async (a) => {
+      try {
+        out.set(a.address.toLowerCase(), await read(a.address as `0x${string}`));
+      } catch {
+        // unknown balance: this asset is simply not preferred
+      }
+    }),
+  );
+  return out;
 }
 
 export interface PassportResponse {
@@ -102,8 +141,12 @@ export class PassportClient {
       })),
       maxAmountPerPayment: `$${buyer.maxUsdPerCall}`,
     });
+    const balances = await readBalances(buyer);
     client.registerPolicy((_v, reqs) =>
-      reqs.filter((r) => r.network === buyer.network.caip2 && known.has(r.asset.toLowerCase())),
+      preferCovered(
+        reqs.filter((r) => r.network === buyer.network.caip2 && known.has(r.asset.toLowerCase())),
+        balances,
+      ),
     );
     client.register(buyer.network.caip2, new ExactEvmScheme(buyer.account, { rpcUrl: buyer.network.rpcUrl }));
     client.onBeforePaymentCreation(async ({ selectedRequirements }) => {
