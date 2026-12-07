@@ -1,6 +1,7 @@
 import { pino } from 'pino';
 import { createPublicClient, http } from 'viem';
 import { buildApp } from './app.js';
+import { createChainReceipts } from './chainReceipts.js';
 import { loadConfig, type Config } from './config.js';
 import { createFakeRegistryVerifier, parseDevAgents } from './gate/devVerifier.js';
 import { dirname, join } from 'node:path';
@@ -34,6 +35,16 @@ async function main(config: Config): Promise<void> {
   const onDisk = config.quotaStore === 'file';
   const dataDir = dirname(config.quotaFile);
   const stats = new GatewayStats(onDisk ? join(dataDir, 'stats.json') : undefined);
+  const chainReceipts =
+    config.receiptsFromBlock !== undefined && !config.devFakeVerifier
+      ? createChainReceipts(
+          config,
+          createPublicClient({ transport: http(config.network.rpcUrl, { timeout: 10_000 }) }),
+          config.receiptsFromBlock,
+          (message) => logger.warn({ message }, 'chain receipts scan failed, retrying next minute'),
+        )
+      : undefined;
+  chainReceipts?.start();
   const app = buildApp({
     config,
     ...identity,
@@ -42,6 +53,7 @@ async function main(config: Config): Promise<void> {
     quotaStore: onDisk ? new FileQuotaStore(config.quotaFile) : new MemoryQuotaStore(),
     paidCapStore: onDisk ? new FileQuotaStore(join(dataDir, 'paid-cap.json')) : new MemoryQuotaStore(),
     stats,
+    chainReceipts,
     reputation: config.erc8004AgentId && !config.devFakeVerifier ? createReputationReader(config) : undefined,
     logger,
   });

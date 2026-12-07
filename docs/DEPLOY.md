@@ -27,10 +27,13 @@ Set every variable yourself in the Render dashboard. Never commit them.
 | `UPSTREAM_PAYER_PRIVATE_KEY` | small dedicated Base wallet, a few dollars at most |
 | `ALLOW_UPSTREAM_SPEND` | `1` for live |
 | `ERC8004_AGENT_ID`, `SELF_AGENT_ID` | after registration |
+| `RECEIPTS_FROM_BLOCK` | a Celo block just before the first payment. `/v1/receipts` is then rebuilt from the chain after every restart or sleep (free hosts sleep and lose memory) |
 
 `PORT` is set by Render. Do not put `AGENT_PRIVATE_KEY`, `BUYER_PRIVATE_KEY` or the Self agent keys on the server.
 
 **Example data on mainnet:** the server refuses to charge for fixture data unless `ALLOW_FIXTURE_ON_MAINNET=1`. Use `live` for anything a real user pays for.
+
+**Receipts after a restart:** without a disk, counters and receipts are in memory. Set `RECEIPTS_FROM_BLOCK` and the gateway reads settled x402 payments to PayTo from Celo (only transfers made with an EIP-3009 authorization, which is how x402 settles), so `/v1/receipts` is never empty after a restart. These rows have no Self agent or route, because the chain does not record them.
 
 **Quota persistence:** the free disk is ephemeral. Attach a persistent disk and set `QUOTA_STORE=file` and `QUOTA_FILE=/your-mount/quota.json` to keep counts. Free services also sleep, which is a bad look during judging: use a paid instance until 11 Dec.
 

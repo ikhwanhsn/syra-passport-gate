@@ -1,13 +1,19 @@
 import type { RequestHandler } from 'express';
+import type { ChainReceipts } from '../chainReceipts.js';
 import type { Config } from '../config.js';
 import { buildFeedbackFile, REPUTATION_ABI, RATING_TAG, type ReputationReader } from '../reputation.js';
 import type { GatewayStats } from '../stats.js';
 
 /** Live counters. Counts only, nothing that identifies a person. */
-export function statsHandler(config: Config, stats: GatewayStats): RequestHandler {
+export function statsHandler(config: Config, stats: GatewayStats, chain?: ChainReceipts): RequestHandler {
   return (_req, res) => {
+    const onChain = chain?.list();
     res.json({
       ...stats.snapshot(),
+      // Read from Celo, so it survives restarts. Counts the most recent payments the gateway has scanned (up to 50).
+      paidOnChain: onChain
+        ? { count: onChain.length, usd: (onChain.reduce((a, r) => a + Number(r.amountUsd), 0)).toFixed(2) }
+        : null,
       freeCallsPerHumanPerUtcDay: config.freeCallsPerHuman,
       maxPaidCallsPerHumanPerUtcDay: config.maxPaidCallsPerHuman || null,
       network: config.network.caip2,
@@ -16,10 +22,17 @@ export function statsHandler(config: Config, stats: GatewayStats): RequestHandle
   };
 }
 
-/** The most recent settled x402 payments, each with a block explorer link. */
-export function receiptsHandler(stats: GatewayStats): RequestHandler {
+/**
+ * The most recent settled x402 payments, each with a block explorer link. Payments this process served carry the
+ * Self agent and route (source "gateway"); older ones are rebuilt from Celo after a restart (source "chain").
+ */
+export function receiptsHandler(stats: GatewayStats, chain?: ChainReceipts): RequestHandler {
   return (_req, res) => {
-    res.json({ receipts: stats.receipts() });
+    const own = stats.receipts().map((r) => ({ ...r, source: 'gateway' as const }));
+    const seen = new Set(own.map((r) => r.tx.toLowerCase()));
+    const fromChain = (chain?.list() ?? []).filter((r) => !seen.has(r.tx.toLowerCase()));
+    const receipts = [...own, ...fromChain].sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 50);
+    res.json({ receipts });
   };
 }
 

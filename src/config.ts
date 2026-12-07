@@ -32,6 +32,7 @@ const schema = z.object({
   IP_RATE_LIMIT_PER_MINUTE: posInt(300),
   ERC8004_AGENT_ID: z.string().regex(/^\d+$/).optional(),
   SELF_AGENT_ID: z.string().regex(/^\d+$/).optional(),
+  RECEIPTS_FROM_BLOCK: z.string().regex(/^\d+$/, 'must be a block number').optional(),
   MCP_SERVICE_URL: z.url({ protocol: /^https?$/ }).optional(),
   UPSTREAM_MODE: z.enum(['fixture', 'live']).default('fixture'),
   UPSTREAM_PAYER_PRIVATE_KEY: z.string().regex(/^0x[0-9a-fA-F]{64}$/, 'must be a 32-byte hex key').optional(),
@@ -77,6 +78,8 @@ export interface Config {
   ipRateLimitPerMinute: number;
   erc8004AgentId: string | undefined;
   selfAgentId: string | undefined;
+  /** Block to start reading settled x402 payments to PayTo from, so /v1/receipts survives restarts. Unset = off. */
+  receiptsFromBlock: bigint | undefined;
   mcpServiceUrl: string | undefined;
   upstream: {
     mode: 'fixture' | 'live';
@@ -154,6 +157,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     ipRateLimitPerMinute: e.IP_RATE_LIMIT_PER_MINUTE,
     erc8004AgentId: e.ERC8004_AGENT_ID,
     selfAgentId: e.SELF_AGENT_ID,
+    receiptsFromBlock: e.RECEIPTS_FROM_BLOCK === undefined ? undefined : BigInt(e.RECEIPTS_FROM_BLOCK),
     mcpServiceUrl: e.MCP_SERVICE_URL,
     upstream: {
       mode: e.UPSTREAM_MODE,

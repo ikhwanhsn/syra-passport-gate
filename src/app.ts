@@ -16,6 +16,7 @@ import { feedbackHandler, receiptsHandler, reputationHandler, statsHandler } fro
 import { tokenCheckHandler, tokenCheckQuery } from './routes/tokenCheck.js';
 import { track } from './routes/track.js';
 import type { ReputationReader } from './reputation.js';
+import type { ChainReceipts } from './chainReceipts.js';
 import { GatewayStats } from './stats.js';
 import { heuristicScorer, type LpScoreProvider } from './score/lpScore.js';
 import type { UpstreamAdapter } from './upstream/adapter.js';
@@ -30,6 +31,8 @@ export interface AppDeps {
   /** Counts paid calls per human per day for the spend cap. Defaults to memory. */
   paidCapStore?: QuotaStore;
   stats?: GatewayStats;
+  /** Settled payments read from Celo, so /v1/receipts survives restarts. */
+  chainReceipts?: ChainReceipts;
   reputation?: ReputationReader;
   logger: Logger;
   scorer?: LpScoreProvider;
@@ -65,8 +68,8 @@ export function buildApp(deps: AppDeps): Express {
   app.get('/agent.json', agentJsonHandler(config));
 
   const stats = deps.stats ?? new GatewayStats();
-  app.get('/v1/stats', statsHandler(config, stats));
-  app.get('/v1/receipts', receiptsHandler(stats));
+  app.get('/v1/stats', statsHandler(config, stats, deps.chainReceipts));
+  app.get('/v1/receipts', receiptsHandler(stats, deps.chainReceipts));
   app.get('/v1/reputation', reputationHandler(config, deps.reputation));
   app.get(['/v1/feedback/:tx', '/v1/feedback/:tx/file.json'], feedbackHandler(config, stats));
 

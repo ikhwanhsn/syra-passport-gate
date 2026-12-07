@@ -167,11 +167,11 @@ const get=p=>fetch(p,{headers:{accept:'application/json'}}).then(r=>r.ok?r.json(
 async function live(){
  const [s,r,rep]=await Promise.all([get('/v1/stats'),get('/v1/receipts'),get('/v1/reputation')]);
  if(s){const q=s.requests;$('s-rej').textContent=n(q.rejectedNoHuman);$('s-free').textContent=n(q.servedFree);
-  $('s-paid').textContent=n(q.servedPaid);$('s-hum').textContent=n(s.distinctHumansToday)}
+  $('s-paid').textContent=n(Math.max(q.servedPaid,s.paidOnChain?s.paidOnChain.count:0));$('s-hum').textContent=n(s.distinctHumansToday)}
  const ul=$('receipts');ul.replaceChildren();const list=r&&r.receipts||[];
  if(!list.length){const li=document.createElement('li');li.textContent='// no paid calls yet';li.className='dim';ul.append(li)}
  for(const x of list.slice(0,6)){const li=document.createElement('li'),a=document.createElement('a'),m=document.createElement('span');
-  a.href=x.explorer;a.textContent=x.tx.slice(0,10)+'…'+x.tx.slice(-6);a.rel='noopener';m.textContent='$'+x.amountUsd+' '+x.asset+' · agent '+x.agentId;li.append(a,m);ul.append(li)}
+  a.href=x.explorer;a.textContent=x.tx.slice(0,10)+'…'+x.tx.slice(-6);a.rel='noopener';m.textContent='$'+x.amountUsd+' '+x.asset+(x.agentId?' · agent '+x.agentId:' · on Celo');li.append(a,m);ul.append(li)}
  const h=rep&&rep.available?rep.humanBacked:null;
  $('rep-score').textContent=h&&h.averagePerHuman!==null?h.averagePerHuman+' / 100':'not rated yet';
  $('rep-note').textContent=h?h.distinctHumans+' verified human'+(h.distinctHumans===1?'':'s')+' rated this gateway, one vote each. '+rep.ratings+' rating'+(rep.ratings===1?'':'s')+' in total.':rep&&rep.registered?'Ratings appear here once verified agents send them.':'Shown once the gateway is registered on ERC-8004.'
