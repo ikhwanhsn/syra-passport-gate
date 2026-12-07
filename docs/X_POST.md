@@ -14,9 +14,12 @@ no human proof: turned away, no price shown
 
 verified: free calls, shared across all of that person's agents
 
-after that: the agent pays per call over x402
+after that: the agent pays per call over x402, settled on Celo
 
-Code: {{REPO_URL}}
+one person's agents also share one daily spend cap
+
+Live: {{GATEWAY_URL}}
+Code: https://github.com/ikhwanhsn/syra-passport-gate
 
 [attach demo clip]
 

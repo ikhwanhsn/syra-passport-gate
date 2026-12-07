@@ -6,7 +6,24 @@ A Celo x402 gateway that sells Syra intelligence only to agents backed by a real
 
 Built for *Agents Open for Business* (Loops House x Celo), **Track 3: Self Agent ID, Verified Agent Payments**. All code in this repo was written after 20 Nov 2026 for this hackathon. It is a new, Celo-only codebase and shares no code with Syra's private main repo.
 
-**Judges:** start with [JUDGES.md](JUDGES.md). It lists every requirement with where to check it, on-chain and in code.
+**Judges:** start with [JUDGES.md](JUDGES.md). It lists every requirement with where to check it, on-chain and in code. `npm run judge -- {{GATEWAY_URL}}` checks the live deployment and the on-chain records with no keys.
+
+## Proof on Celo mainnet
+
+| What | Value |
+| --- | --- |
+| Live gateway | {{GATEWAY_URL}} ([stats]({{GATEWAY_URL}}/v1/stats), [receipts]({{GATEWAY_URL}}/v1/receipts)) |
+| Self Agent ID | [{{SELF_AGENT_ID}}](https://agent-api.self.xyz/api/agent/info/42220/{{SELF_AGENT_ID}}) |
+| ERC-8004 identity | {{ERC8004_AGENT_ID}}, registration tx {{ERC8004_TX}} |
+| x402 payment through Celo's facilitator | {{X402_TX}} |
+| Self check before serving, pricing or limiting | [src/gate/selfGate.ts#L44](src/gate/selfGate.ts#L44) |
+| Demo video, X post | {{DEMO_URL}}, {{X_POST_URL}} |
+
+Values still in `{{braces}}` have not happened yet. We leave them blank rather than claim them.
+
+## Built during the hackathon
+
+Everything in this repo was written from 3 Dec 2026 (see the git history) for *Agents Open for Business*: the Self Agent ID gate, the per-human allowance and spend cap, the x402 paywall on Celo, public stats and receipts, ERC-8004 reputation with proof of payment, the MCP server, the scripts and the landing page. Syra's existing API is used only as the paid upstream data source.
 
 ## What Syra is
 
@@ -107,7 +124,7 @@ Three things we found while integrating SDK 0.3.1, which may help other builders
 Unsigned request:
 
 ```bash
-curl -s https://YOUR-GATEWAY/v1/lp/pools
+curl -s {{GATEWAY_URL}}/v1/lp/pools
 ```
 
 ```json
@@ -181,7 +198,7 @@ The registry ABI was checked against the verified Celo deployment (Reputation Re
       "args": ["tsx", "src/mcp/server.ts"],
       "cwd": "/absolute/path/to/syra-passport-gate",
       "env": {
-        "GATEWAY_URL": "https://YOUR-GATEWAY",
+        "GATEWAY_URL": "{{GATEWAY_URL}}",
         "NETWORK": "mainnet",
         "SELF_AGENT_PRIVATE_KEY": "",
         "BUYER_PRIVATE_KEY": "",

@@ -37,15 +37,15 @@ Set every variable yourself in the Render dashboard. Never commit them.
 **Check after deploy:**
 
 ```bash
-curl -s https://YOUR-GATEWAY/health
+curl -s {{GATEWAY_URL}}/health
 ```
 
 ```bash
-curl -s https://YOUR-GATEWAY/v1/info
+curl -s {{GATEWAY_URL}}/v1/info
 ```
 
 ```bash
-curl -s https://YOUR-GATEWAY/agent.json
+curl -s {{GATEWAY_URL}}/agent.json
 ```
 
 `/v1/info` must show `eip155:42220`, `paymentsEnabled: true`, `fakeRegistry: false`, `upstreamMode: live`.

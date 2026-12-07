@@ -1,5 +1,7 @@
 # 90-second demo
 
+The Self track requires the demo to show: an unverified agent turned away, a verified agent paying, and two agents of one person sharing one limit. All three are in the shots below. Keep it under 3 minutes and put chapters in the description (0:10 rejection, 0:30 shared limit, 0:55 payment, 1:05 Celoscan).
+
 Record a terminal at large font plus a browser. Use the mainnet gateway. Before recording, pick a UTC day on which the human still has all free calls.
 
 ```bash
@@ -16,7 +18,8 @@ npm run demo
 | 0:55 | Terminal, step 6 with `--pay` | "Agent A pays with x402 through Celo's facilitator. The retry is signed again, so a replay would fail." | Paid, data returned |
 | 1:05 | Celoscan, the tx | "Settled on Celo." | tx hash |
 | 1:12 | `src/gate/selfGate.ts` at the verify call | "This one check decides who is served." | SelfAgentVerifier |
-| 1:18 | Claude calling `lp_pools` over MCP | "And any MCP client can use it." | MCP |
+| 1:18 | Browser, `/v1/stats` and `/v1/receipts` on the live gateway | "Every outcome is counted in public, and every payment links to Celo." | Live stats |
+| 1:22 | Claude calling `lp_pools` over MCP | "And any MCP client can use it." | MCP |
 | 1:26 | End card | "Syra. Machine Money for Agents." | Syra Passport Gate, repo name |
 
 For the paid take:

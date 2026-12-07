@@ -21,6 +21,18 @@ Syra Passport Gate, **Track 3: Self Agent ID, Verified Agent Payments**. One pag
 
 Anything still in `{{braces}}` was not done. We would rather leave a blank than claim it.
 
+## Whose wallets are whose
+
+Honest split, so judges can tell our own activity from real use.
+
+| Wallet or agent | Whose | Role |
+| --- | --- | --- |
+| `{{PAY_TO}}` | Team | Seller, receives x402 payments |
+| `{{AGENT_WALLET}}` | Team | Owns the ERC-8004 identity |
+| Self agents `{{SELF_AGENT_ID}}` and `{{SELF_AGENT_ID_2}}` | Team (one passport) | Demo: two agents of one person share one allowance |
+| `{{BUYER_WALLET}}` | Team | Demo buyer. Its payments show the flow; they are not independent use |
+| `{{OUTSIDE_AGENT}}` | Outside the team | Independent user, if any. Left blank if none |
+
 ## Try it in 30 seconds
 
 ```bash
@@ -29,7 +41,7 @@ curl -s  {{GATEWAY_URL}}/v1/info | jq .selfVerification
 curl -s  {{GATEWAY_URL}}/v1/stats
 ```
 
-Offline, no keys or funds: `npm ci && npm run demo:local` runs the real gate, quota, paywall and Self SDK signature checks with a simulated registry.
+One command, no keys or funds: `npm ci && npm run judge -- {{GATEWAY_URL}}` (drop the URL to run only the offline flow). Or `npm run demo:local` runs the real gate, quota, paywall and Self SDK signature checks with a simulated registry.
 
 ## Rubric map
 
