@@ -253,8 +253,8 @@ Built and tested offline:
 
 On Celo mainnet (owner steps, see [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md)):
 
-- [ ] Deployed, with Self Agent ID and ERC-8004 identity registered from the entry wallet
-- [ ] PayTo registered with Loops, attribution tag on our own transactions
+- [x] Deployed, with Self Agent ID and ERC-8004 identity registered from the entry wallet
+- [x] PayTo registered with Loops, attribution tag on our own transactions
 - [ ] First paid call by an agent outside the team, and its ERC-8004 rating
 
 ### Phase 1: hardening and Celo fit (December 2026)

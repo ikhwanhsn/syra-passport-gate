@@ -92,6 +92,30 @@ dt{color:var(--dim)}dd{margin:0;overflow-wrap:anywhere;font-family:var(--mono);f
 .part>div{display:flex;align-items:center;gap:28px}
 .part img{width:92px;height:92px;object-fit:contain}
 .part h2{margin:0 0 4px}.part p{margin:0;color:var(--dim)}
+.road{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:44px;padding-top:34px}
+.road:before{content:"";position:absolute;top:8px;left:9px;right:9px;height:2px;background:linear-gradient(90deg,var(--ok) 0 22%,var(--hot) 22% 30%,var(--line) 30%)}
+.ph{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:24px 22px 22px;display:flex;flex-direction:column}
+.ph:before{content:"";position:absolute;top:-33px;left:0;width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+.ph.done{border-color:#24452f;background:linear-gradient(180deg,#0f1a13,var(--card) 60%)}
+.ph.done:before{background:var(--ok);border-color:var(--ok);box-shadow:0 0 0 5px rgba(74,222,128,.14)}
+.ph.now:before{background:var(--hot);border-color:var(--hot);box-shadow:0 0 0 5px rgba(255,90,31,.16)}
+.ph .tag{display:inline-block;align-self:flex-start;font:12px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim);margin-bottom:16px}
+.ph.done .tag{color:var(--ok);border-color:#2b5a3a}
+.ph.now .tag{color:var(--hot);border-color:#5a3a22}
+.ph h3{font-weight:400;font-size:1.3rem;letter-spacing:-.02em;line-height:1.25;margin:0 0 6px}
+.ph .when{font:13px var(--mono);color:var(--dim);margin:0 0 16px}
+.ph ul{list-style:none;margin:0;padding:0;font-size:15px;line-height:1.5;color:#c5c0b5}
+.ph li{position:relative;padding:0 0 10px 20px}
+.ph li:before{content:"";position:absolute;left:2px;top:.62em;width:7px;height:7px;border-radius:2px;background:var(--line)}
+.ph.done li:before{content:"✓";width:auto;height:auto;background:none;top:0;left:0;color:var(--ok);font-size:13px}
+.ph li a{color:var(--fg)}
+.ph .gate{margin-top:auto;padding-top:14px;border-top:1px dashed var(--line);font:13px/1.6 var(--mono);color:var(--dim)}
+.ph .gate b{font-weight:400;color:var(--fg)}
+.win{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);gap:64px;margin-top:56px;padding:30px;border:1px solid #5a3a22;border-radius:14px;background:radial-gradient(120% 140% at 0 0,rgba(255,90,31,.10),transparent 60%),var(--card)}
+.win h3{font-weight:300;font-size:1.7rem;letter-spacing:-.03em;line-height:1.2;margin:0}
+.win ol{margin:0;padding-left:22px;color:#c5c0b5}
+.win li{padding:0 0 10px}.win li::marker{font-family:var(--mono);color:var(--hot)}
+.oos{margin-top:22px}
 footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--dim);font-size:15px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px 32px;flex-wrap:wrap}
 @media(max-width:860px){
@@ -103,6 +127,8 @@ nav a:not(.btn){display:none}
 .ep{grid-template-columns:minmax(0,1fr) auto;gap:8px 20px}.ep span{grid-column:1/-1;grid-row:2}
 dl{grid-template-columns:1fr}dt{border:0;padding:14px 0 0}dd{padding:2px 0 14px}
 .part{padding:64px 0}
+.road{grid-template-columns:minmax(0,1fr);padding:0 0 0 30px;margin-top:32px}.road:before{top:12px;bottom:12px;left:8px;right:auto;width:2px;height:auto;background:linear-gradient(180deg,var(--ok) 0 22%,var(--hot) 22% 30%,var(--line) 30%)}.ph:before{top:24px;left:-31px}
+.win{grid-template-columns:minmax(0,1fr);gap:20px;padding:22px}
 }
 @media(max-width:480px){.hero .cta .btn{flex-basis:100%}.top{height:68px}.brand{font-size:16px}.btn.sm{padding:0 14px}.cta .btn{flex:1}.share{padding:20px}.part>div{align-items:flex-start;gap:18px}.part img{width:64px;height:64px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
@@ -198,6 +224,50 @@ export const LANDING_CSP = [
   "frame-ancestors 'none'",
 ].join('; ');
 
+/** Roadmap section. Phase 0 links to live proof only when it exists, so the page never claims what is not there. */
+function roadmap(c: Config): string {
+  const proof = [
+    `Self Agent ID checked before any price, data or limit (<a href="${REPO_URL}/blob/main/src/gate/selfGate.ts">code</a>)`,
+    'One free allowance per human, shared by all of their agents, plus a daily cap on paid calls',
+    `x402 on Celo in ${esc(c.network.assets.map((a) => a.symbol).join(' or '))}, every payment in <a href="/v1/receipts">public receipts</a> rebuilt from the chain`,
+    c.erc8004AgentId
+      ? `ERC-8004 identity <a href="https://8004scan.io/agents/celo/${esc(c.erc8004AgentId)}">#${esc(c.erc8004AgentId)}</a> and human-backed reputation, one vote per person`
+      : 'Human-backed ERC-8004 reputation, one vote per person',
+    c.selfAgentId
+      ? `Live on ${esc(c.network.caip2)} with Self agent <a href="https://agent-api.self.xyz/api/agent/info/${c.network.chainId}/${esc(c.selfAgentId)}">${esc(c.selfAgentId)}</a>`
+      : `Running on ${esc(c.network.caip2)}`,
+  ];
+  const li = (xs: string[]) => `<ul>${xs.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+  return `<section id="roadmap"><div class="two"><div><h2>From a gate to the trust layer for paying agents.</h2>
+<p>Today one seller knows a human stands behind every agent that pays it. Next, every x402 seller on Celo can.</p></div>
+<div><p class="m">Dates are targets, not promises. Each phase ends at a check anyone can run.</p></div></div>
+<div class="road">
+<div class="ph done"><span class="tag">Shipped</span><h3>Verified agent payments</h3><p class="when">Dec 2026 · hackathon build</p>${li(proof)}<p class="gate">check: <b>npm run judge</b>, 12 of 12 against the live gateway</p></div>
+<div class="ph now"><span class="tag">Next 30 days</span><h3>Harden and open the door</h3><p class="when">Dec 2026 – Jan 2027</p>${li([
+    'Shared store for quota, replay and spend caps, so the gate runs on more than one instance',
+    'Hosted MCP endpoint listed in agent.json, plus OpenAPI and llms.txt',
+    'Listed on Celo’s agent marketplace, so other teams’ agents can find and pay it',
+    'Celo-native data routes next to the Solana ones',
+  ])}<p class="gate">done when: <b>the first paid call from an agent outside the team, and its human-backed rating</b></p></div>
+<div class="ph"><span class="tag">Q1 2027</span><h3>Trust before payment</h3><p class="when">Jan – Mar 2027</p>${li([
+    'Human-backed reputation inside the 402 itself, so an agent sees who vouched before it pays',
+    'Access tiers from Self disclosures a seller asks for, such as age or country',
+    'Per-human budgets a person sets once for all of their agents',
+  ])}<p class="gate">done when: <b>a buyer agent can refuse a seller on reputation alone</b></p></div>
+<div class="ph"><span class="tag">2027</span><h3>Middleware for every seller</h3><p class="when">Apr 2027 onward</p>${li([
+    'The gate as open-source middleware: Self check, per-human quota and x402 in a few lines for any Celo seller',
+    'Pay on other networks while identity stays on Celo, so non-Celo agents can buy too',
+    'Syra’s own agent tools sold through the same gate',
+  ])}<p class="gate">done when: <b>a second seller, not Syra, runs it in production</b></p></div>
+</div>
+<div class="win"><h3>What a win pays for.</h3><ol>
+<li>Always-on hosting and a shared store, so the gateway never sleeps and never forgets a receipt.</li>
+<li>Upstream data for the free calls, so a verified human can try it without paying first.</li>
+<li>Time to package the gate as middleware other Celo sellers can adopt.</li>
+</ol></div>
+<p class="m oos">Not in scope: trading performance claims, financial advice, holding user funds.</p></section>`;
+}
+
 export function renderLanding(c: Config): string {
   const notices = [
     c.devFakeVerifier && 'Development mode: the Self registry is simulated.',
@@ -220,7 +290,7 @@ export function renderLanding(c: Config): string {
 <style>${CSS}</style></head><body>
 <div class="wrap">
 <header class="top"><a class="brand" href="https://syraa.fun"><img src="${LOGO}" alt="" width="34" height="34"><span>syra <span>passport gate</span></span></a>
-<nav><a href="#live">Live</a><a href="#rules">Rules</a><a href="#pricing">Pricing</a><a href="${REPO_URL}">Code</a><a class="btn sm" href="#connect">Connect agent</a></nav></header>
+<nav><a href="#live">Live</a><a href="#rules">Rules</a><a href="#pricing">Pricing</a><a href="#roadmap">Roadmap</a><a href="${REPO_URL}">Code</a><a class="btn sm" href="#connect">Connect agent</a></nav></header>
 ${notices.length ? `<p class="notice">${notices.map(esc).join(' ')}</p>` : ''}
 <main>
 <div class="hero"><div>
@@ -275,6 +345,8 @@ ${
 <dt>Self agent</dt><dd>${esc(c.selfAgentId ?? 'not registered yet')}</dd>
 <dt>Machine readable</dt><dd><a href="/agent.json">agent.json</a>, <a href="/v1/info">v1/info</a></dd>
 </dl></div></section>
+
+${roadmap(c)}
 
 <section class="part"><div><img src="${LOGO}" alt="Syra logo" width="92" height="92"><div><h2>Part of Syra</h2><p>Machine Money for Agents.</p></div></div>
 <div class="cta"><a class="btn hot" href="https://syraa.fun">Visit Syra</a><a class="btn" href="https://x.com/syra_agent">@syra_agent</a></div></section>
